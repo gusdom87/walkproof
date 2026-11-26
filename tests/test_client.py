@@ -385,6 +385,26 @@ class ClientTest(unittest.TestCase):
         client.call(TEXT, purpose="t")
         self.assertEqual((len(Fake.counts), len(Fake.seen)), (3, 1))
 
+    def test_replay_answers_only_recorded_requests_without_key_or_network(self):
+        rec = Path(self.tmp.name) / "rec.jsonl"
+        os.environ["EMBER_RECORD"] = str(rec)
+        try:
+            _, live = client.call(TEXT, purpose="t")
+        finally:
+            del os.environ["EMBER_RECORD"]
+        Fake.seen.clear()
+        del os.environ["MODEL_API_KEY"]
+        os.environ["EMBER_REPLAY"] = str(rec)
+        try:
+            with mock.patch.object(client, "_post", side_effect=AssertionError("network")):
+                _, again = client.call(TEXT, purpose="t")
+                self.assertEqual(again, live)
+                with self.assertRaisesRegex(client.EmberError, "no recorded answer"):
+                    client.call([{"type": "input_text", "text": "something else"}], purpose="t")
+        finally:
+            del os.environ["EMBER_REPLAY"]
+            client._replays.clear()
+
     def test_no_key_no_call(self):
         del os.environ["MODEL_API_KEY"]
         with self.assertRaises(client.BudgetError):

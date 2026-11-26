@@ -2,12 +2,16 @@
 
 python -m launch rules <text-file>... --out rules/<city>.json
 python -m launch walk <video> --rules rules/<city>.json --property "<name>" --out runs/<name>
+python -m launch demo                       # replay the bundled sample: no key, no network, no spend
+python -m launch sample <run> --rules ... --recording ... --out samples/<name>
 
 Every step saves its result in the run folder and is skipped on a re-run, so nothing is paid for twice.
 """
 
 import argparse
 import json
+import os
+import shutil
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -70,33 +74,78 @@ def _need(path: str, what: str) -> Path:
     return p
 
 
-def cmd_walk(a: argparse.Namespace) -> None:
-    video, rules_file = _need(a.video, "video"), _need(a.rules, "rules file")
-    out = Path(a.out)
+def run_walk(
+    out: Path, rules_file: Path, property_name: str, *, video: Path | None = None, cost_usd: float | None = None
+) -> Path:
+    """The whole pipeline for one property. Without a video the run folder must already hold manifest.json."""
     out.mkdir(parents=True, exist_ok=True)
+    if video is None and not (out / "manifest.json").is_file():
+        raise FileNotFoundError(f"no video given and no frames in {out}")
     before = client.spent()
-    manifest: Manifest = cached(out / "manifest.json", lambda: frames.sample(video, out))
+    manifest: Manifest = cached(out / "manifest.json", lambda: frames.sample(cast(Path, video), out))
     transcript: list[TranscriptLine] = cached(out / "transcript.json", lambda: stages.transcribe(out, manifest))
     survey: Survey = cached(out / "survey.json", lambda: _survey(out, manifest, transcript))
     rules = cast(list[RuleCard], json.loads(rules_file.read_text()))
     session = agent.Session(survey["observations"], rules, [f["t"] for f in manifest["frames"]])
     agent.run(session)
+    cost = client.spent() - before if cost_usd is None else cost_usd
     record: dict[str, Any] = {
+        "property": property_name,
         "docs": session.docs,
         "quote": session.quote,
         "review": session.review,
         "refusals": session.refusals,
         "finished": session.done,
+        "cost_usd": round(cost, 6),
     }
     (out / "docs.json").write_text(json.dumps(record, indent=2))
     if not session.done:
         raise AgentIncomplete(f"stopped before finishing ({session.refusals} refusals); see {out / 'docs.json'}")
-    cost = client.spent() - before
-    pdf = render.build_pdf(session, out, manifest, property_name=a.property, cost_usd=cost)
+    pdf = render.build_pdf(session, out, manifest, property_name=property_name, cost_usd=cost)
     print(
         f"{len(manifest['frames'])} frames, {len(survey['observations'])} observations, "
         f"{session.refusals} refusals fixed, cost ${cost:.4f} -> {pdf}"
     )
+    return pdf
+
+
+def cmd_walk(a: argparse.Namespace) -> None:
+    video, rules_file = _need(a.video, "video"), _need(a.rules, "rules file")
+    run_walk(Path(a.out), rules_file, a.property, video=video)
+
+
+SAMPLE_FILES = ("manifest.json", "rules.json", "recording.jsonl", "sample.json")
+
+
+def cmd_demo(a: argparse.Namespace) -> None:
+    """Replay a recorded run: no API key, no network, no spend. The pack shows the recorded run's cost."""
+    sample, out = Path(a.sample), Path(a.out)
+    for name in SAMPLE_FILES:
+        _need(str(sample / name), "sample file")
+    meta = json.loads((sample / "sample.json").read_text())
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(sample / "manifest.json", out / "manifest.json")
+    for folder in ("frames", "audio"):
+        if (sample / folder).is_dir():
+            shutil.copytree(sample / folder, out / folder, dirs_exist_ok=True)
+    os.environ["EMBER_REPLAY"] = str(sample / "recording.jsonl")
+    run_walk(out, sample / "rules.json", meta["property"], cost_usd=float(meta["cost_usd"]))
+
+
+def cmd_sample(a: argparse.Namespace) -> None:
+    """Package a finished live run (recorded with EMBER_RECORD) as a replayable sample."""
+    run, dest = Path(a.run), Path(a.out)
+    record = json.loads(_need(str(run / "docs.json"), "finished run").read_text())
+    dest.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(run / "manifest.json", dest / "manifest.json")
+    for folder in ("frames", "audio"):
+        if (run / folder).is_dir():
+            shutil.copytree(run / folder, dest / folder, dirs_exist_ok=True)
+    shutil.copy2(_need(a.rules, "rules file"), dest / "rules.json")
+    shutil.copy2(_need(a.recording, "recording"), dest / "recording.jsonl")
+    meta = {"property": record["property"], "cost_usd": record["cost_usd"]}
+    (dest / "sample.json").write_text(json.dumps(meta, indent=2))
+    print(f"sample written to {dest} (review the recording before publishing)")
 
 
 def main() -> None:
@@ -110,9 +159,17 @@ def main() -> None:
     w.add_argument("--rules", required=True)
     w.add_argument("--property", required=True)
     w.add_argument("--out", required=True)
+    d = sub.add_parser("demo", help="replay the bundled sample end to end: no key, no network, no spend")
+    d.add_argument("--sample", default="samples/demo")
+    d.add_argument("--out", default="runs/demo")
+    sm = sub.add_parser("sample", help="package a recorded live run as a replayable sample")
+    sm.add_argument("run")
+    sm.add_argument("--rules", required=True)
+    sm.add_argument("--recording", required=True)
+    sm.add_argument("--out", required=True)
     a = p.parse_args()
     try:
-        {"rules": cmd_rules, "walk": cmd_walk}[a.cmd](a)
+        {"rules": cmd_rules, "walk": cmd_walk, "demo": cmd_demo, "sample": cmd_sample}[a.cmd](a)
     except Exception as e:
         for kind, code, label in EXIT_CODES:
             if isinstance(e, kind):

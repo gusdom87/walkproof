@@ -30,6 +30,7 @@ class EndToEnd(unittest.TestCase):
             "MODEL_API_KEY": "fake",
             "EMBER_LEDGER": str(d / "ledger.jsonl"),
             "EMBER_URL": f"http://127.0.0.1:{cls.server.server_port}/v1/responses",
+            "EMBER_RECORD": str(d / "recording.jsonl"),
         }
         make_video(d / "walk.mp4")
         (d / "law.txt").write_text("Test City Code: excerpts\n" + fake_meta.LAW)
@@ -112,6 +113,38 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(len(thumbs), 4)  # smoke alarm, exit, extinguisher, bed
         for name in thumbs:
             self.assertIn(f"evidence/{name}", pack)
+
+    def test_demo_replays_the_recorded_run_offline(self):
+        sample, demo = self.d / "sample", self.d / "demo"
+        packed = self.launch(
+            "sample",
+            str(self.d / "run"),
+            "--rules",
+            str(self.d / "rules.json"),
+            "--recording",
+            str(self.d / "recording.jsonl"),
+            "--out",
+            str(sample),
+        )
+        self.assertEqual(packed.returncode, 0, packed.stderr)
+        ledger_before = (self.d / "ledger.jsonl").read_text()
+        offline = {**self.env, "MODEL_API_KEY": "", "EMBER_URL": "http://127.0.0.1:9/v1/responses"}
+        offline.pop("EMBER_RECORD")
+        run = subprocess.run(
+            [sys.executable, "-m", "launch", "demo", "--sample", str(sample), "--out", str(demo)],
+            cwd=ROOT,
+            env=offline,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+        live = json.loads((self.d / "run" / "docs.json").read_text())
+        replayed = json.loads((demo / "docs.json").read_text())
+        self.assertEqual(replayed["docs"], live["docs"])
+        self.assertEqual(replayed["cost_usd"], live["cost_usd"])  # the pack shows the recorded run's cost
+        self.assertTrue((demo / "pack.pdf").stat().st_size > 0)
+        self.assertEqual((self.d / "ledger.jsonl").read_text(), ledger_before)  # no spend
 
     def test_trace_records_every_call_and_cost(self):
         lines = [json.loads(x) for x in (self.d / "ledger.jsonl").read_text().splitlines()]

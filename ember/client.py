@@ -194,14 +194,11 @@ def call(content: list[Json], **kw: Any) -> tuple[str, Json]:
 def respond(
     items: list[Json], *, purpose: str, max_output_tokens: int = 2000, effort: str = "low", extra: Json | None = None
 ) -> Json:
-    """Send Responses input items; extra holds tools, previous_response_id, text format."""
-    key = os.environ.get("MODEL_API_KEY")
-    if not key:
-        raise BudgetError("MODEL_API_KEY is not set")
-    if URL == REAL_URL and Path(LEDGER).resolve() != DEFAULT_LEDGER.resolve():
-        raise BudgetError(f"real calls must use the one ledger {DEFAULT_LEDGER}, not {LEDGER}")
-    if URL == REAL_URL:
-        require_reconciled(_read())
+    """Send Responses input items; extra holds tools, previous_response_id, text format.
+
+    With EMBER_REPLAY set to a recording, answers come from it instead (no key, no network, no spend).
+    With EMBER_RECORD set, every live answer is also appended to that recording.
+    """
     body = {
         "model": MODEL,
         "input": items,
@@ -209,6 +206,15 @@ def respond(
         "max_output_tokens": max_output_tokens,
         **(extra or {}),
     }
+    if os.environ.get("EMBER_REPLAY"):
+        return replay(Path(os.environ["EMBER_REPLAY"]), purpose, body)
+    key = os.environ.get("MODEL_API_KEY")
+    if not key:
+        raise BudgetError("MODEL_API_KEY is not set")
+    if URL == REAL_URL and Path(LEDGER).resolve() != DEFAULT_LEDGER.resolve():
+        raise BudgetError(f"real calls must use the one ledger {DEFAULT_LEDGER}, not {LEDGER}")
+    if URL == REAL_URL:
+        require_reconciled(_read())
     counted = count_tokens(body, key)
     if counted > LONG_CONTEXT:
         raise BudgetError(f"{counted} input tokens is over {LONG_CONTEXT}; split the request")
@@ -216,11 +222,44 @@ def respond(
     for attempt in range(1, MAX_ATTEMPTS + 1):
         status, resp, err, retry_after = _attempt(body, key, purpose, counted, worst, attempt)
         if resp is not None:
+            if os.environ.get("EMBER_RECORD"):
+                _record(Path(os.environ["EMBER_RECORD"]), purpose, body, resp)
             return resp
         if not _transient(status) or attempt == MAX_ATTEMPTS:
             raise EmberError(f"Ember call failed after {attempt} attempt(s) ({status}): {err}", status)
         _sleep(_backoff(attempt, retry_after))
     raise AssertionError("unreachable")
+
+
+def request_digest(body: Json) -> str:
+    """A stable fingerprint of a request (media by hash, as in the ledger)."""
+    return hashlib.sha256(json.dumps(_redact(body), sort_keys=True).encode()).hexdigest()
+
+
+def _record(path: Path, purpose: str, body: Json, resp: Json) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with _locked(), path.open("a") as f:
+        f.write(json.dumps({"purpose": purpose, "digest": request_digest(body), "response": resp}) + "\n")
+
+
+_replays: dict[Path, dict[str, list[Json]]] = {}
+
+
+def replay(path: Path, purpose: str, body: Json) -> Json:
+    """The recorded answer to exactly this request. A request that was not recorded fails loudly."""
+    if path not in _replays:
+        if not path.is_file():
+            raise EmberError(f"replay recording not found: {path}")
+        answers: dict[str, list[Json]] = {}
+        for line in path.read_text().splitlines():
+            if line.strip():
+                entry = json.loads(line)
+                answers.setdefault(entry["digest"], []).append(entry["response"])
+        _replays[path] = answers
+    queue = _replays[path].get(request_digest(body))
+    if not queue:
+        raise EmberError(f"replay: no recorded answer for this {purpose} request (the inputs or code changed)")
+    return queue.pop(0)
 
 
 def _attempt(

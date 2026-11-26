@@ -23,6 +23,10 @@ ci:
     uv run pyright
     {{PY}} -m unittest discover -s tests -t .
 
+# Replay the bundled sample end to end (no key, no network, no spend); writes runs/demo/pack.pdf
+demo:
+    {{PY}} -m launch demo
+
 # Spend ledger: just run spend | reconcile <meta-usd> "<note>" | external <usd> "<note>" | export
 run *args:
     {{PY}} -m ember "$@"
