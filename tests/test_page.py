@@ -108,6 +108,8 @@ class DesignRules(unittest.TestCase):
         self.assertIn("repeat(2, minmax(0, 1fr))", phone)
         self.assertIn("min-height: 44px; min-width: 44px", phone)
         self.assertIn(".table-wrap { overflow-x: auto; }", page.CSS)
+        self.assertIn("@media (max-width: 600px) { th, td { padding: 6px 4px; font-size: 13px; }", page.CSS)
+        self.assertRegex(page.CSS, r"header a \{[^}]*min-height: 44px")
 
     def test_back_link_only_when_given_and_chip_label_escaped(self):
         with tempfile.TemporaryDirectory() as d:

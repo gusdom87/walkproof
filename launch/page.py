@@ -50,7 +50,8 @@ a:focus-visible, button:focus-visible, video:focus-visible {{ outline: 3px solid
 header {{ background: {N}; color: #fff; padding: 18px 28px; display: flex; align-items: baseline; gap: 18px;
   flex-wrap: wrap; }}
 header h1 {{ margin: 0; font-size: 22px; }} header .sub {{ opacity: .85; }}
-header a {{ color: #fff; margin-left: auto; }} header a:focus-visible {{ outline-color: #fff; }}
+header a {{ color: #fff; margin-left: auto; display: inline-block; padding: 12px 0; min-height: 44px; }}
+header a:focus-visible {{ outline-color: #fff; }}
 .layout {{ display: grid; grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr); gap: 20px; padding: 16px 28px 28px;
   grid-template-areas: "stats stats" "viewer docs"; }}
 .layout.single {{ grid-template-columns: minmax(0, 1fr); grid-template-areas: "stats" "docs"; }}
@@ -93,6 +94,7 @@ footer {{ padding: 0 28px 28px; color: {M}; font-size: 13px; }}
   button.t {{ min-height: 44px; min-width: 44px; margin: 4px 0 0 4px; }}
   footer {{ padding: 0 16px 16px; }}
 }}
+@media (max-width: 600px) {{ th, td {{ padding: 6px 4px; font-size: 13px; }} th {{ font-size: 12px; }} }}
 """
 
 JS = """
@@ -244,7 +246,8 @@ def portfolio_page(records: list[tuple[str, Json]]) -> str:
 {_stat(f"${average * 1000:.2f}", "projected for 1,000 properties", "money")}
 {_stat(f"${total:.4f}", "total for these runs")}</div>
 <div class="docs"><section><div class="table-wrap"><table>
-<tr><th>Property</th><th>Frames read</th><th>Lines in the pack</th><th>Claims refused</th><th>Cost of the pack</th></tr>
+<tr><th>Property</th><th title="frames read">Frames</th><th title="lines in the pack, each checked">Lines</th>\
+<th title="claims the checks refused">Refused</th><th title="Muse Ember cost of the pack">Cost</th></tr>
 {"".join(rows)}</table></div></section></div></main></body></html>"""
 
 
