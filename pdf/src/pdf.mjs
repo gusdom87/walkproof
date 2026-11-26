@@ -267,5 +267,5 @@ async function launchBrowser(chromium) {
     }
   }
   const why = String(last?.message ?? last).split('\n')[0];
-  throw new BuildError(`no browser to print the PDF: install Google Chrome, or run "npx playwright install chromium" in pdf/ (${why})`);
+  throw new BuildError(`no browser to print the PDF: install Google Chrome, or run "just setup-browser" (pdf/node_modules/.bin/playwright-core install chromium --only-shell) (${why})`);
 }

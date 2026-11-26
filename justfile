@@ -7,6 +7,10 @@ PY := "uv run --python 3.12 --no-project python"
 setup:
     npm ci --prefix pdf --no-audit --no-fund
 
+# Only without Chrome or Edge: the Chromium build the bundled Playwright expects
+setup-browser:
+    pdf/node_modules/.bin/playwright-core install chromium --only-shell
+
 # Offline tests (fake server, no key, no spend)
 test:
     {{PY}} -m unittest discover -s tests -t . -v

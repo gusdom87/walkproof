@@ -7,12 +7,13 @@ Entry for the Muse Ember Hackathon (Meta with Cerebral Valley). Nothing private 
 ## 1. Prerequisites
 - Python 3.12, run through [uv](https://docs.astral.sh/uv/)
 - [just](https://just.systems/), ffmpeg, Node.js 22 or newer
-- Google Chrome or Microsoft Edge (prints the PDF). Without either, run `npx playwright install chromium` in `pdf/` once.
+- Google Chrome or Microsoft Edge (prints the PDF). Without either, run `just setup-browser` after setup: it downloads the Chromium build that the bundled Playwright expects.
 - Optional: poppler's `pdftotext`, for one test that reads the PDF back.
 
 ## 2. Setup
 ```
-just setup    # installs the PDF step's packages (npm ci in pdf/)
+just setup            # installs the PDF step's packages (npm ci in pdf/)
+just setup-browser    # only without Chrome or Edge: the matching Chromium
 ```
 
 ## 3. Test
