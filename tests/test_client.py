@@ -387,20 +387,23 @@ class ClientTest(unittest.TestCase):
 
     def test_replay_answers_only_recorded_requests_without_key_or_network(self):
         rec = Path(self.tmp.name) / "rec.jsonl"
+        first, second = TEXT, [{"type": "input_text", "text": "second question"}]
         os.environ["EMBER_RECORD"] = str(rec)
         try:
-            _, live = client.call(TEXT, purpose="t")
+            Fake.usage = {"input_tokens": 1, "output_tokens": 1}
+            _, live_first = client.call(first, purpose="t")
+            Fake.usage = {"input_tokens": 2, "output_tokens": 2}
+            _, live_second = client.call(second, purpose="t")
         finally:
             del os.environ["EMBER_RECORD"]
-        Fake.seen.clear()
         del os.environ["MODEL_API_KEY"]
         os.environ["EMBER_REPLAY"] = str(rec)
         try:
             with mock.patch.object(client, "_post", side_effect=AssertionError("network")):
-                _, again = client.call(TEXT, purpose="t")
-                self.assertEqual(again, live)
+                self.assertEqual(client.call(second, purpose="t")[1], live_second)  # matched by request, not order
+                self.assertEqual(client.call(first, purpose="t")[1], live_first)
                 with self.assertRaisesRegex(client.EmberError, "no recorded answer"):
-                    client.call([{"type": "input_text", "text": "something else"}], purpose="t")
+                    client.call([{"type": "input_text", "text": "never asked"}], purpose="t")
         finally:
             del os.environ["EMBER_REPLAY"]
             client._replays.clear()
