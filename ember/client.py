@@ -41,11 +41,23 @@ LEDGER = Path(os.environ["EMBER_LEDGER"]) if URL != REAL_URL and os.environ.get(
 IN, CACHED, OUT = 0.10e-6, 0.004e-6, 0.50e-6
 LONG_IN, LONG_OUT = 0.30e-6, 1.50e-6
 LONG_CONTEXT = 200_000
+MAX_ATTEMPTS = 3  # transient failures (429, 5xx, no answer) are retried with backoff
+BACKOFF_S = 2.0
+MAX_BACKOFF_S = 30.0
+_sleep = time.sleep  # replaced in tests
 COUNT_MARGIN = 1.10  # the count is not a billing figure; reserve above it
 
 
 class BudgetError(Exception):
-    pass
+    """A call was refused before it could spend: cap, ledger, reconciliation or count."""
+
+
+class EmberError(RuntimeError):
+    """Meta's API did not answer usefully after the allowed attempts."""
+
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 def cap_usd() -> float:
@@ -201,6 +213,20 @@ def respond(
     if counted > LONG_CONTEXT:
         raise BudgetError(f"{counted} input tokens is over {LONG_CONTEXT}; split the request")
     worst = worst_case(counted, max_output_tokens)
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        status, resp, err, retry_after = _attempt(body, key, purpose, counted, worst, attempt)
+        if resp is not None:
+            return resp
+        if not _transient(status) or attempt == MAX_ATTEMPTS:
+            raise EmberError(f"Ember call failed after {attempt} attempt(s) ({status}): {err}", status)
+        _sleep(_backoff(attempt, retry_after))
+    raise AssertionError("unreachable")
+
+
+def _attempt(
+    body: Json, key: str, purpose: str, counted: int, worst: float, attempt: int
+) -> tuple[int | None, Json | None, str | None, float | None]:
+    """One reserved, recorded try. Each try is reserved against the cap on its own."""
     call_id = uuid.uuid4().hex[:12]
     with _locked():
         total = spent()
@@ -214,13 +240,13 @@ def respond(
                 "id": call_id,
                 "ts": _now(),
                 "purpose": purpose,
+                "attempt": attempt,
                 "request": _redact(body),
                 "counted_input_tokens": counted,
                 "worst_case_usd": worst,
             }
         )
-
-    status, resp, err = _post(URL, body, key, timeout=300)
+    status, resp, err, retry_after = _post(URL, body, key, timeout=300)
     usage = (resp or {}).get("usage") or {}
     if resp is not None and _complete(usage):
         c = cost(usage)
@@ -229,7 +255,7 @@ def respond(
     elif status is not None and 400 <= status < 500:
         c = 0.0  # refused before any work
     else:
-        c = worst  # unknown outcome: count the worst case
+        c = worst  # unknown outcome (5xx, timeout): count the worst case
     text = output_text(resp) if resp else None
     with _locked():
         _append(
@@ -245,27 +271,37 @@ def respond(
                 **({"overrun": True} if c > worst else {}),
             }
         )
-    if resp is None:
-        raise RuntimeError(f"Ember call failed ({status}): {err}")
-    return resp
+    return status, resp, err, retry_after
+
+
+def _transient(status: int | None) -> bool:
+    """Worth another try: rate limit, server error, or no answer at all."""
+    return status is None or status == 429 or status >= 500
+
+
+def _backoff(attempt: int, retry_after: float | None) -> float:
+    if retry_after is not None:
+        return min(max(retry_after, 0.0), MAX_BACKOFF_S)
+    return min(BACKOFF_S * 2 ** (attempt - 1), MAX_BACKOFF_S)
 
 
 def count_tokens(body: Json, key: str) -> int:
-    """Meta's preflight count for exactly this request. Fails closed."""
+    """Meta's preflight count for exactly this request (free). Retries transient failures, then fails closed."""
     fields = ("model", "input", "tools", "previous_response_id", "text", "instructions")
-    status, resp, err = _post(
-        URL + "/input_tokens",
-        {k: body[k] for k in fields if k in body},
-        key,
-        timeout=60,
-    )
-    n = (resp or {}).get("input_tokens")
-    if not isinstance(n, int) or n < 0:
-        raise BudgetError(f"could not count input tokens ({status}): {err or resp}")
-    return n
+    payload = {k: body[k] for k in fields if k in body}
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        status, resp, err, retry_after = _post(URL + "/input_tokens", payload, key, timeout=60)
+        n = (resp or {}).get("input_tokens")
+        if isinstance(n, int) and n >= 0:
+            return n
+        if not _transient(status) or attempt == MAX_ATTEMPTS:
+            raise BudgetError(f"could not count input tokens ({status}): {err or resp}")
+        _sleep(_backoff(attempt, retry_after))
+    raise AssertionError("unreachable")
 
 
-def _post(url: str, body: Json, key: str, timeout: int) -> tuple[int | None, Json | None, str | None]:
+def _post(url: str, body: Json, key: str, timeout: int) -> tuple[int | None, Json | None, str | None, float | None]:
+    """POST JSON. Returns (status, json, error text, Retry-After seconds)."""
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode(),
@@ -274,11 +310,18 @@ def _post(url: str, body: Json, key: str, timeout: int) -> tuple[int | None, Jso
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, json.loads(r.read()), None
+            return r.status, json.loads(r.read()), None, None
     except urllib.error.HTTPError as e:
-        return e.code, None, e.read()[:2000].decode("utf-8", "replace")
+        return e.code, None, e.read()[:2000].decode("utf-8", "replace"), _retry_after(e.headers.get("Retry-After"))
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
-        return None, None, str(e)
+        return None, None, str(e), None
+
+
+def _retry_after(value: str | None) -> float | None:
+    try:
+        return float(value) if value is not None else None
+    except ValueError:
+        return None
 
 
 def _complete(usage: Json) -> bool:

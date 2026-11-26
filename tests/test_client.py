@@ -28,18 +28,26 @@ class Fake(BaseHTTPRequestHandler):
     count_status = 200
     usage: ClassVar[dict] = dict(USAGE)
     seen: ClassVar[list] = []  # inference requests
+    queue: ClassVar[list] = []  # (status, retry_after) per inference request, then status
+    count_queue: ClassVar[list] = []  # statuses for count requests, then count_status
     counts: ClassVar[list] = []  # count requests
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if self.path.endswith("/input_tokens"):
             Fake.counts.append(body)
+            if Fake.count_queue:
+                return self._send(Fake.count_queue.pop(0), {"error": "busy"})
             return self._send(
                 Fake.count_status,
                 {"object": "response.input_tokens", "input_tokens": Fake.count},
             )
         Fake.seen.append((dict(self.headers), body))
-        if Fake.status != 200:
+        if Fake.queue:
+            status, retry_after = Fake.queue.pop(0)
+            if status != 200:
+                return self._send(status, {"error": "busy"}, retry_after)
+        elif Fake.status != 200:
             return self._send(Fake.status, {"error": "nope"})
         out = {
             "output": [
@@ -53,9 +61,11 @@ class Fake(BaseHTTPRequestHandler):
             out["usage"] = Fake.usage
         self._send(200, out)
 
-    def _send(self, status, obj):
+    def _send(self, status, obj, retry_after=None):
         data = json.dumps(obj).encode()
         self.send_response(status)
+        if retry_after is not None:
+            self.send_header("Retry-After", str(retry_after))
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
@@ -91,6 +101,9 @@ class ClientTest(unittest.TestCase):
             [],
         )
         Fake.usage = dict(USAGE)
+        Fake.queue, Fake.count_queue = [], []
+        self.sleeps = []
+        client._sleep = self.sleeps.append
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -196,9 +209,12 @@ class ClientTest(unittest.TestCase):
             client.call(TEXT, purpose="t", max_output_tokens=1000)
         self.assertEqual(client.spent(), 0)
         Fake.status = 502
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(client.EmberError) as e:
             client.call(TEXT, purpose="t", max_output_tokens=1000)
-        self.assertAlmostEqual(client.spent(), client.worst_case(1000, 1000))
+        self.assertEqual(e.exception.status, 502)
+        self.assertEqual(len(Fake.seen), 1 + 3)  # the 401 once; the 502 tried three times
+        self.assertAlmostEqual(client.spent(), 3 * client.worst_case(1000, 1000))  # each unknown try at worst case
+        self.assertEqual(self.sleeps, [2.0, 4.0])
 
     def test_trace_hides_media_bytes_and_never_holds_the_key(self):
         img = Path(self.tmp.name) / "a.jpg"
@@ -310,12 +326,8 @@ class ClientTest(unittest.TestCase):
     def test_live_call_allowed_after_a_fresh_reconciliation(self):
         client.add_reconcile("0", "Meta usage page shows no spend yet")
         answers = [
-            (200, {"input_tokens": 10}, None),
-            (
-                200,
-                {"output": [], "usage": {"input_tokens": 10, "output_tokens": 5}},
-                None,
-            ),
+            (200, {"input_tokens": 10}, None, None),
+            (200, {"output": [], "usage": {"input_tokens": 10, "output_tokens": 5}}, None, None),
         ]
         with (
             self.real_mode(),
@@ -335,6 +347,43 @@ class ClientTest(unittest.TestCase):
             client.add_reconcile("0.005", " ")
         self.assertAlmostEqual(client.add_reconcile("0.005", "Meta usage page"), 0.01)
         self.assertAlmostEqual(client.spent(), 0.01)  # a reconciliation adds no cost
+
+    def test_transient_failure_is_retried_then_succeeds(self):
+        Fake.queue = [(503, None), (200, None)]
+        text, _ = client.call(TEXT, purpose="t", max_output_tokens=1000)
+        self.assertEqual(text, "hello")
+        attempts = [e for e in self.entries() if e["event"] == "reserve"]
+        self.assertEqual([e["attempt"] for e in attempts], [1, 2])
+        done = [e for e in self.entries() if e["event"] == "done"]
+        self.assertEqual(done[0]["cost_usd"], attempts[0]["worst_case_usd"])  # the failed try counts at worst case
+        self.assertAlmostEqual(done[1]["cost_usd"], 1000 * 0.10e-6 + 200 * 0.50e-6)
+        self.assertEqual(self.sleeps, [2.0])
+
+    def test_rate_limit_honours_retry_after(self):
+        Fake.queue = [(429, 7), (200, None)]
+        client.call(TEXT, purpose="t")
+        self.assertEqual(self.sleeps, [7.0])
+        self.assertEqual(self.entries()[1]["cost_usd"], 0.0)  # a 429 did no work
+
+    def test_client_errors_are_not_retried(self):
+        Fake.queue = [(400, None)]
+        with self.assertRaises(client.EmberError) as e:
+            client.call(TEXT, purpose="t")
+        self.assertEqual(e.exception.status, 400)
+        self.assertEqual((len(Fake.seen), self.sleeps), (1, []))
+
+    def test_a_retry_that_would_pass_the_cap_is_refused(self):
+        os.environ["EMBER_CAP_USD"] = str(client.worst_case(1000, 2000) * 1.5)  # room for one try, not two
+        Fake.queue = [(503, None)]
+        with self.assertRaises(client.BudgetError):
+            client.call(TEXT, purpose="t")
+        self.assertEqual(len(Fake.seen), 1)
+        self.assertLessEqual(client.spent(), client.cap_usd())
+
+    def test_token_count_retries_transient_failures(self):
+        Fake.count_queue = [500, 429]
+        client.call(TEXT, purpose="t")
+        self.assertEqual((len(Fake.counts), len(Fake.seen)), (3, 1))
 
     def test_no_key_no_call(self):
         del os.environ["MODEL_API_KEY"]
