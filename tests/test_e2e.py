@@ -146,6 +146,16 @@ class EndToEnd(unittest.TestCase):
         self.assertTrue((demo / "pack.pdf").stat().st_size > 0)
         self.assertEqual((self.d / "ledger.jsonl").read_text(), ledger_before)  # no spend
 
+    def test_demo_page_written_with_steps_and_video(self):
+        index = (self.d / "run" / "index.html").read_text()
+        self.assertIn("Muse Ember cost, this property", index)
+        for step in ("Narration", "Frame survey", "Agent"):
+            self.assertIn(step, index)
+        self.assertTrue((self.d / "run" / "walk.mp4").exists())
+        record = json.loads((self.d / "run" / "docs.json").read_text())
+        self.assertEqual(set(record["step_costs"]), {"transcribe", "survey", "agent"})
+        self.assertAlmostEqual(sum(record["step_costs"].values()), record["cost_usd"], places=6)
+
     def test_trace_records_every_call_and_cost(self):
         lines = [json.loads(x) for x in (self.d / "ledger.jsonl").read_text().splitlines()]
         reserves = [x for x in lines if x["event"] == "reserve"]

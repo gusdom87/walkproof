@@ -104,6 +104,21 @@ def spent(entries: list[Json] | None = None) -> float:
     return total + sum(e["cost_usd"] for e in entries if e["event"] == "external")
 
 
+def costs_by_step(entries: list[Json]) -> dict[str, float]:
+    """Cost of the calls in a slice of the ledger, by step (the purpose before its first colon)."""
+    purposes = {e["id"]: str(e.get("purpose", "")) for e in entries if e.get("event") == "reserve"}
+    out: dict[str, float] = {}
+    for e in entries:
+        if e.get("event") == "done" and e["id"] in purposes:
+            step = purposes[e["id"]].split(":", 1)[0]
+            out[step] = round(out.get(step, 0.0) + float(e["cost_usd"]), 6)
+    return out
+
+
+def ledger_size() -> int:
+    return len(_read())
+
+
 def _valid_amount(v: object) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
 

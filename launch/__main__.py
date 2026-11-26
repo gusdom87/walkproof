@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from ember import client
-from launch import agent, frames, render, stages
+from launch import agent, frames, page, render, stages
 from launch.models import Manifest, RuleCard, Survey, TranscriptLine
 
 
@@ -75,13 +75,19 @@ def _need(path: str, what: str) -> Path:
 
 
 def run_walk(
-    out: Path, rules_file: Path, property_name: str, *, video: Path | None = None, cost_usd: float | None = None
+    out: Path,
+    rules_file: Path,
+    property_name: str,
+    *,
+    video: Path | None = None,
+    cost_usd: float | None = None,
+    step_costs: dict[str, float] | None = None,
 ) -> Path:
     """The whole pipeline for one property. Without a video the run folder must already hold manifest.json."""
     out.mkdir(parents=True, exist_ok=True)
     if video is None and not (out / "manifest.json").is_file():
         raise FileNotFoundError(f"no video given and no frames in {out}")
-    before = client.spent()
+    before, first_entry = client.spent(), client.ledger_size()
     manifest: Manifest = cached(out / "manifest.json", lambda: frames.sample(cast(Path, video), out))
     transcript: list[TranscriptLine] = cached(out / "transcript.json", lambda: stages.transcribe(out, manifest))
     survey: Survey = cached(out / "survey.json", lambda: _survey(out, manifest, transcript))
@@ -89,6 +95,7 @@ def run_walk(
     session = agent.Session(survey["observations"], rules, [f["t"] for f in manifest["frames"]])
     agent.run(session)
     cost = client.spent() - before if cost_usd is None else cost_usd
+    steps = client.costs_by_step(client._read()[first_entry:]) if cost_usd is None else dict(step_costs or {})
     record: dict[str, Any] = {
         "property": property_name,
         "docs": session.docs,
@@ -97,14 +104,21 @@ def run_walk(
         "refusals": session.refusals,
         "finished": session.done,
         "cost_usd": round(cost, 6),
+        "step_costs": steps,
+        "frames": len(manifest["frames"]),
+        "duration": manifest["duration"],
+        "observations": len(survey["observations"]),
     }
     (out / "docs.json").write_text(json.dumps(record, indent=2))
     if not session.done:
         raise AgentIncomplete(f"stopped before finishing ({session.refusals} refusals); see {out / 'docs.json'}")
     pdf = render.build_pdf(session, out, manifest, property_name=property_name, cost_usd=cost)
+    if video is not None and not (out / page.VIDEO_NAME).exists():
+        (out / page.VIDEO_NAME).symlink_to(video.resolve())  # the demo page plays the real walk-through
+    page.write_run_page(out, cast(list[Any], rules))
     print(
         f"{len(manifest['frames'])} frames, {len(survey['observations'])} observations, "
-        f"{session.refusals} refusals fixed, cost ${cost:.4f} -> {pdf}"
+        f"{session.refusals} refusals fixed, cost ${cost:.4f} -> {pdf} and {out / 'index.html'}"
     )
     return pdf
 
@@ -129,7 +143,13 @@ def cmd_demo(a: argparse.Namespace) -> None:
         if (sample / folder).is_dir():
             shutil.copytree(sample / folder, out / folder, dirs_exist_ok=True)
     os.environ["EMBER_REPLAY"] = str(sample / "recording.jsonl")
-    run_walk(out, sample / "rules.json", meta["property"], cost_usd=float(meta["cost_usd"]))
+    run_walk(
+        out,
+        sample / "rules.json",
+        meta["property"],
+        cost_usd=float(meta["cost_usd"]),
+        step_costs=meta.get("step_costs"),
+    )
 
 
 def cmd_sample(a: argparse.Namespace) -> None:
@@ -143,9 +163,17 @@ def cmd_sample(a: argparse.Namespace) -> None:
             shutil.copytree(run / folder, dest / folder, dirs_exist_ok=True)
     shutil.copy2(_need(a.rules, "rules file"), dest / "rules.json")
     shutil.copy2(_need(a.recording, "recording"), dest / "recording.jsonl")
-    meta = {"property": record["property"], "cost_usd": record["cost_usd"]}
+    meta = {"property": record["property"], "cost_usd": record["cost_usd"], "step_costs": record.get("step_costs", {})}
     (dest / "sample.json").write_text(json.dumps(meta, indent=2))
     print(f"sample written to {dest} (review the recording before publishing)")
+
+
+def cmd_portfolio(a: argparse.Namespace) -> None:
+    runs = [Path(r) for r in a.runs if (Path(r) / "docs.json").is_file() and (Path(r) / "index.html").is_file()]
+    if not runs:
+        raise FileNotFoundError("no finished runs (folders with docs.json and index.html) given")
+    out = page.write_portfolio(runs, Path(a.out))
+    print(f"{len(runs)} properties -> {out}")
 
 
 def main() -> None:
@@ -167,9 +195,14 @@ def main() -> None:
     sm.add_argument("--rules", required=True)
     sm.add_argument("--recording", required=True)
     sm.add_argument("--out", required=True)
+    pf = sub.add_parser("portfolio", help="one page comparing finished runs: cost per property")
+    pf.add_argument("runs", nargs="+")
+    pf.add_argument("--out", default="runs/index.html")
     a = p.parse_args()
     try:
-        {"rules": cmd_rules, "walk": cmd_walk, "demo": cmd_demo, "sample": cmd_sample}[a.cmd](a)
+        {"rules": cmd_rules, "walk": cmd_walk, "demo": cmd_demo, "sample": cmd_sample, "portfolio": cmd_portfolio}[
+            a.cmd
+        ](a)
     except Exception as e:
         for kind, code, label in EXIT_CODES:
             if isinstance(e, kind):
