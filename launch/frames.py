@@ -14,6 +14,11 @@ from pathlib import Path
 
 from launch.models import AudioChunk, Frame, Manifest
 
+
+class FramesError(RuntimeError):
+    """ffmpeg could not read or sample the video."""
+
+
 FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 FFPROBE = shutil.which("ffprobe") or "ffprobe"
 
@@ -66,11 +71,11 @@ def sample(
         text=True,
     )
     if run.returncode != 0:
-        raise RuntimeError(f"ffmpeg frames failed: {run.stderr[-800:]}")
+        raise FramesError(f"ffmpeg could not sample the frames: {run.stderr[-800:]}")
     times = [float(t) for t in re.findall(r"Parsed_showinfo.*?pts_time:\s*([0-9.]+)", run.stderr)]
     files = sorted((out / "frames").glob("f_*.jpg"))
     if len(files) != len(times):
-        raise RuntimeError(f"{len(files)} frames but {len(times)} timestamps")
+        raise FramesError(f"{len(files)} frames but {len(times)} timestamps")
     frames: list[Frame] = [{"file": f"frames/{f.name}", "t": round(t, 2)} for f, t in zip(files, times, strict=True)]
 
     audio: list[AudioChunk] = []
@@ -105,7 +110,7 @@ def sample(
             text=True,
         )
         if run.returncode != 0:
-            raise RuntimeError(f"ffmpeg audio failed: {run.stderr[-800:]}")
+            raise FramesError(f"ffmpeg could not extract the audio: {run.stderr[-800:]}")
         audio = [
             {"file": f"audio/{f.name}", "start": round(i * audio_chunk, 2)}
             for i, f in enumerate(sorted((out / "audio").glob("a_*.mp3")))

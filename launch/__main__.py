@@ -8,6 +8,7 @@ Every step saves its result in the run folder and is skipped on a re-run, so not
 
 import argparse
 import json
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
@@ -31,7 +32,7 @@ def cmd_rules(a: argparse.Namespace) -> None:
     cards: list[RuleCard] = []
     dropped = 0
     for path in a.text:
-        text = Path(path).read_text()
+        text = _need(path, "rules text").read_text()
         got, lost = stages.rule_cards(text, text.split("\n", 1)[0].split(":", 1)[0].strip())
         cards += got
         dropped += lost
@@ -47,14 +48,37 @@ def _survey(out: Path, manifest: Manifest, transcript: list[TranscriptLine]) -> 
     return {"observations": observations, "dropped": dropped}
 
 
+class AgentIncomplete(RuntimeError):
+    """The agent ran out of steps before finishing the documents."""
+
+
+EXIT_CODES: list[tuple[type[BaseException], int, str]] = [
+    (client.BudgetError, 3, "spend guard"),
+    (client.EmberError, 4, "Muse Ember"),
+    (render.PdfError, 5, "PDF"),
+    (AgentIncomplete, 6, "agent"),
+    (frames.FramesError, 2, "video"),
+    (FileNotFoundError, 2, "input"),
+    (json.JSONDecodeError, 2, "input"),
+]
+
+
+def _need(path: str, what: str) -> Path:
+    p = Path(path)
+    if not p.is_file():
+        raise FileNotFoundError(f"{what} not found: {p}")
+    return p
+
+
 def cmd_walk(a: argparse.Namespace) -> None:
+    video, rules_file = _need(a.video, "video"), _need(a.rules, "rules file")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     before = client.spent()
-    manifest: Manifest = cached(out / "manifest.json", lambda: frames.sample(a.video, out))
+    manifest: Manifest = cached(out / "manifest.json", lambda: frames.sample(video, out))
     transcript: list[TranscriptLine] = cached(out / "transcript.json", lambda: stages.transcribe(out, manifest))
     survey: Survey = cached(out / "survey.json", lambda: _survey(out, manifest, transcript))
-    rules = cast(list[RuleCard], json.loads(Path(a.rules).read_text()))
+    rules = cast(list[RuleCard], json.loads(rules_file.read_text()))
     session = agent.Session(survey["observations"], rules, [f["t"] for f in manifest["frames"]])
     agent.run(session)
     record: dict[str, Any] = {
@@ -66,7 +90,7 @@ def cmd_walk(a: argparse.Namespace) -> None:
     }
     (out / "docs.json").write_text(json.dumps(record, indent=2))
     if not session.done:
-        raise SystemExit(f"agent stopped before finishing ({session.refusals} refusals); see {out / 'docs.json'}")
+        raise AgentIncomplete(f"stopped before finishing ({session.refusals} refusals); see {out / 'docs.json'}")
     cost = client.spent() - before
     pdf = render.build_pdf(session, out, property_name=a.property, cost_usd=cost)
     print(
@@ -87,7 +111,14 @@ def main() -> None:
     w.add_argument("--property", required=True)
     w.add_argument("--out", required=True)
     a = p.parse_args()
-    {"rules": cmd_rules, "walk": cmd_walk}[a.cmd](a)
+    try:
+        {"rules": cmd_rules, "walk": cmd_walk}[a.cmd](a)
+    except Exception as e:
+        for kind, code, label in EXIT_CODES:
+            if isinstance(e, kind):
+                print(f"launch-agent: {label}: {e}", file=sys.stderr)
+                raise SystemExit(code) from None
+        raise
 
 
 if __name__ == "__main__":
