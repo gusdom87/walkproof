@@ -1,0 +1,11 @@
+.env
+.env.*
+*.key
+secrets/
+node_modules/
+node_modules
+.venv/
+__pycache__/
+.tmp/
+private/
+runs/
