@@ -329,6 +329,45 @@ or a rule quote found word for word in the section it names. The PDF version is 
 </body></html>"""
 
 
+COST_NOTE = (
+    "Muse Ember API cost only: Meta's measured token counts at list price ($0.10 per million input, "
+    "$0.50 per million output tokens). No hosting or other costs."
+)
+
+
+def step_totals(records: list[Json]) -> dict[str, float]:
+    """Total cost per step across runs, in pipeline order."""
+    totals: dict[str, float] = {}
+    for step in STEP_NAMES:
+        values = [float((r.get("step_costs") or {}).get(step, 0.0)) for r in records]
+        if any(values):
+            totals[step] = sum(values)
+    return totals
+
+
+def cost_markdown(records: list[Json]) -> str:
+    """The cost table for the README: per property, per step, and the total."""
+    n = len(records)
+    lines = [
+        "| Property | Frames read | Lines in the pack | Claims refused | Cost of the pack |",
+        "|---|---|---|---|---|",
+    ]
+    lines += [
+        f"| {r['property']} | {r.get('frames', '')} | {sum(len(v) for v in r['docs'].values())} | "
+        f"{r.get('refusals', 0)} | ${float(r['cost_usd']):.4f} |"
+        for r in records
+    ]
+    total = sum(float(r["cost_usd"]) for r in records)
+    lines += [
+        f"| **Total for {n}** | | | | **${total:.4f}** |",
+        "",
+        "| Step | Average per property | Total |",
+        "|---|---|---|",
+    ]
+    lines += [f"| {STEP_NAMES[k]} | ${v / n:.4f} | ${v:.4f} |" for k, v in step_totals(records).items()]
+    return "\n".join([*lines, "", COST_NOTE, ""])
+
+
 def portfolio_page(records: list[tuple[str, Json]]) -> str:
     """A table of several runs: the cost per property story. records: (link to the run's page, docs.json)."""
     rows, total = [], 0.0
@@ -340,6 +379,11 @@ def portfolio_page(records: list[tuple[str, Json]]) -> str:
             f"<td>${float(r['cost_usd']):.4f}</td></tr>"
         )
     average = total / len(records) if records else 0.0
+    n = max(len(records), 1)
+    steps_rows = "".join(
+        f"<tr><td>{esc(STEP_NAMES[k])}</td><td>${v / n:.4f}</td><td>${v:.4f}</td></tr>"
+        for k, v in step_totals([r for _, r in records]).items()
+    )
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>WalkProof: portfolio</title>
 <style>{CSS}</style></head><body>
@@ -347,11 +391,15 @@ def portfolio_page(records: list[tuple[str, Json]]) -> str:
 <main class="layout single"><div class="stats">
 {_stat(f"${average:.4f}", "average Muse Ember cost per property", "money wide")}
 {_stat(f"${average * 1000:.2f}", "projected for 1,000 properties", "money")}
-{_stat(f"${total:.4f}", "total for these runs")}</div>
+{_stat(f"${total:.4f}", f"total for these {len(records)} properties")}</div>
 <div class="docs"><section><div class="table-wrap"><table>
 <tr><th>Property</th><th title="frames read">Frames</th><th title="lines in the pack, each checked">Lines</th>\
 <th title="claims the checks refused">Refused</th><th title="Muse Ember cost of the pack">Cost</th></tr>
-{"".join(rows)}</table></div></section></div></main></body></html>"""
+{"".join(rows)}</table></div></section>
+<section><h2>Cost by step</h2><div class="table-wrap"><table>
+<tr><th>Step</th><th>Average per property</th><th>Total for {len(records)}</th></tr>{steps_rows}
+<tr><th>All steps</th><th>${average:.4f}</th><th>${total:.4f}</th></tr></table></div>
+<p class="rule">{esc(COST_NOTE)}</p></section></div></main></body></html>"""
 
 
 def write_run_page(run: Path, rules: list[Json], back: str | None = None) -> Path:
@@ -370,4 +418,5 @@ def write_portfolio(runs: list[Path], out: Path) -> Path:
         if (r / "rules.json").is_file():
             write_run_page(r, json.loads((r / "rules.json").read_text()), os.path.relpath(out, r))
     out.write_text(portfolio_page(records))
+    (out.parent / "costs.md").write_text(cost_markdown([r for _, r in records]))  # for the README
     return out

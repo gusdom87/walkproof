@@ -90,6 +90,15 @@ class Portfolio(unittest.TestCase):
         self.assertIn("$20.00", html)  # projected for 1,000
         self.assertIn("$0.0400", html)  # total
         self.assertIn('<a href="a/index.html">', html)
+        self.assertIn("Cost by step", html)
+        self.assertIn("Total for 2", html)
+        self.assertIn("Muse Ember API cost only", html)
+
+    def test_cost_markdown_for_the_readme(self):
+        md = page.cost_markdown([record(cost=0.01), record(cost=0.03)])
+        self.assertIn("| **Total for 2** | | | | **$0.0400** |", md)
+        self.assertIn("| Agent | $0.0073 | $0.0146 |", md)  # step costs: average per property and total
+        self.assertIn("Muse Ember API cost only", md)
 
 
 class DesignRules(unittest.TestCase):

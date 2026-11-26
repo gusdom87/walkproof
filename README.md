@@ -2,6 +2,8 @@
 
 **One walk-through of a rental, filmed on Ray-Ban Meta glasses, becomes four launch documents for a few cents, with proof for every line.**
 
+Inspection apps find defects; WalkProof gets a property legally ready to rent.
+
 The host walks the home and talks. Muse Ember reads the narration, looks at the frames, reads the city's rules and, working as an agent, fills:
 
 1. **Permit and safety checklist**: every requirement from the city code and state law that applies to the home, marked *met*, *to do before inspection*, *not seen* or *paperwork*, each with the rule quoted word for word.
@@ -33,7 +35,7 @@ Live runs call Muse Ember and need `MODEL_API_KEY` and a reconciled spend ledger
 ```
 just walkproof rules rules/sources/lockport-code.txt rules/sources/illinois-alarms.txt --out rules/lockport.json
 just walkproof walk walk.mp4 --rules rules/lockport.json --property "Unit 2" --out runs/unit-2
-just walkproof portfolio runs/unit-* --out runs/index.html     # several properties: average cost per property
+just walkproof portfolio runs/unit-* --out runs/index.html     # several properties: cost per property and per step, and the total
 ```
 
 Each step is cached in the run folder, so a re-run pays only for what changed. With `EMBER_RECORD=<file>` set, a live run also records its answers; `just walkproof sample <run> --rules ... --recording ... --out samples/<name>` packages it for replay.
@@ -58,7 +60,7 @@ flowchart LR
 
 - **Plain code first.** ffmpeg keeps at most one frame every 2 seconds and drops frames that barely change, so Muse Ember only reads what matters. Images go in at 768 px.
 - **Schema-bound reading.** Narration, frame survey and rule extraction use structured output (JSON schema). Code then drops anything unproven: transcript lines outside the clip, observations citing a frame the model was not shown, rule cards whose quote or section number is not in the source text.
-- **Agent with checked tools.** The agent works through `find_observations`, `find_rules`, `add_item`, `clean_quote`, `send_to_review` and `finish` (Responses API tool calling, turns chained with `previous_response_id`). Each call is validated; refusals go back with the reason so the agent can fix the line.
+- **Agent with checked tools.** The agent works through `find_observations`, `find_rules`, `look_closer`, `add_item`, `clean_quote`, `send_to_review` and `finish` (Responses API tool calling, turns chained with `previous_response_id`). `look_closer` sends one frame back to Muse Ember at full size with the agent's question; items it confirms become observations the agent can cite. Each call is validated, and refusals go back with the reason so the agent can fix the line. Every call is recorded: the demo page shows "Caught by the checks" (what was refused, why, and what happened next) and "How Ember worked" (every tool call in order, with clickable frame times), and `trace.csv` holds one row per call.
 - **Output.** `launch/render.py` writes the pack in Markdown for the PDF kit in `pdf/` (brand, fonts and print stylesheet), which prints it with the local Chrome. `launch/page.py` writes the demo page.
 
 ### How it uses Muse Ember
@@ -69,6 +71,7 @@ flowchart LR
 | Image input, 10 frames per request | `launch/stages.py` `survey` |
 | Long-document extraction with structured output | `launch/stages.py` `rule_cards` |
 | Tool calling over many turns | `launch/agent.py` |
+| Agent-requested vision sub-calls (`look_closer`) | `launch/stages.py` `look_closer` |
 | Token counting before every call | `ember/client.py` `count_tokens` |
 
 All calls use `muse-ember-1.0` with reasoning effort `low` and a `max_output_tokens` cap. No other AI model is used at runtime.

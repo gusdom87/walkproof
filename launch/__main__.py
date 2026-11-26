@@ -313,7 +313,7 @@ def cmd_portfolio(a: argparse.Namespace) -> None:
     if not runs:
         raise FileNotFoundError("no finished runs (folders with docs.json and index.html) given")
     out = page.write_portfolio(runs, Path(a.out))
-    print(f"{len(runs)} properties -> {out}")
+    print(f"{len(runs)} properties -> {out} and {out.parent / 'costs.md'}")
 
 
 def main() -> None:
