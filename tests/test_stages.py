@@ -167,3 +167,49 @@ class StagesTest(unittest.TestCase):
         self.assertEqual(cards[0]["id"], "R1")
         self.assertEqual(cards[0]["section"], "Sec. 5.2")
         self.assertEqual(dropped, 3)
+
+
+class SectionCheck(unittest.TestCase):
+    LAW = (
+        "City Code: excerpts\n"
+        "§ 1.02 SMOKE DETECTORS.\n   Every unit shall have an approved smoke detector in each sleeping room, "
+        "as further set out in § 1.03.\n"
+        "§ 1.03 TAX.\n   Every owner shall file a monthly tax return.\n"
+        "(425 ILCS 60/3) (from Ch. 127 1/2, par. 803)\n Sec. 3.\n (a) Every dwelling unit shall be equipped "
+        "with at least one approved smoke detector.\n"
+    )
+
+    def test_quote_must_sit_in_the_section_it_names(self):
+        quote = "an approved smoke detector in each sleeping room"
+        self.assertTrue(stages.quote_in_section(self.LAW, "§ 1.02", quote))
+        self.assertFalse(stages.quote_in_section(self.LAW, "§ 1.03", quote))  # genuine quote, wrong section
+        self.assertFalse(stages.quote_in_section(self.LAW, "§ 9.99", quote))
+
+    def test_cross_references_do_not_start_a_section(self):
+        headings = [h for h, _ in stages.sections(self.LAW)]
+        self.assertEqual(headings, ["§ 1.02", "§ 1.03", "(425 ILCS 60/3) Sec. 3."])
+
+    def test_ilcs_heading_and_its_sec_line_are_one_section(self):
+        quote = "Every dwelling unit shall be equipped with at least one approved smoke detector"
+        self.assertTrue(stages.quote_in_section(self.LAW, "425 ILCS 60/3(a)", quote))
+
+    def test_rule_cards_drop_a_card_naming_the_wrong_section(self):
+        answer = {
+            "rules": [
+                {
+                    "topic": "smoke",
+                    "section": "§ 1.03",
+                    "requirement": "Smoke detector per sleeping room",
+                    "quote": "an approved smoke detector in each sleeping room",
+                },
+                {
+                    "topic": "tax",
+                    "section": "§ 1.03",
+                    "requirement": "Monthly return",
+                    "quote": "Every owner shall file a monthly tax return",
+                },
+            ]
+        }
+        cards, dropped = stages.rule_cards(self.LAW, "City Code", respond=Recorder(reply(answer)))
+        self.assertEqual([c["topic"] for c in cards], ["tax"])
+        self.assertEqual(dropped, 1)

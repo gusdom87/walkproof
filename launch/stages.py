@@ -182,8 +182,42 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s.replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')).strip().lower()
 
 
+# A section heading starts a line or a sentence: "§ 151.29", "Sec. 3.", "(425 ILCS 60/3)".
+# A cross-reference inside a sentence ("as prescribed in § 151.36") does not.
+HEADING = re.compile(
+    r"(?:^|(?<=\n)|(?<=\.\s))[ \t]*(§\s*\d+(?:\.\d+)+|Sec\.\s*\d+(?:\.\d+)*\.|\(\d+\s+ILCS\s+\d+/\d+\))"
+)
+SECTION_NUMBER = re.compile(r"\d+(?:[./]\d+)+|\d+")
+
+
+def sections(text: str) -> list[tuple[str, str]]:
+    """(heading, section text) pairs. An ILCS heading and the "Sec." line right after it are one section."""
+    marks = [(m.start(1), m.group(1)) for m in HEADING.finditer(text)]
+    merged: list[tuple[int, str]] = []
+    for start, heading in marks:
+        if merged and "ILCS" in merged[-1][1] and start - merged[-1][0] < 80 and heading.startswith("Sec."):
+            merged[-1] = (merged[-1][0], f"{merged[-1][1]} {heading}")
+        else:
+            merged.append((start, heading))
+    ends = [start for start, _ in merged[1:]] + [len(text)]
+    return [(heading, text[start:end]) for (start, heading), end in zip(merged, ends, strict=True)]
+
+
+def quote_in_section(text: str, section: str, quote: str) -> bool:
+    """True when the quote appears word for word inside the section the card names."""
+    number = SECTION_NUMBER.search(section)
+    if not number:
+        return False
+    wanted = _norm(quote)
+    return any(
+        re.search(rf"(?<![\d.]){re.escape(number.group())}(?![\d])", heading) and wanted in _norm(body)
+        for heading, body in sections(text)
+    )
+
+
 def rule_cards(ordinance_text: str, source: str, *, respond: Respond = client.respond) -> tuple[list[RuleCard], int]:
-    """Ember turns ordinance text into rule cards; code keeps only cards whose quote is really in the text."""
+    """Ember turns ordinance text into rule cards; code keeps only cards whose quote is word for word inside
+    the section the card names."""
     schema = {
         "type": "object",
         "properties": {
@@ -231,22 +265,20 @@ def rule_cards(ordinance_text: str, source: str, *, respond: Respond = client.re
         max_output_tokens=6000,
         extra=_schema("rules", schema),
     )
-    text, cards, dropped = _norm(ordinance_text), [], 0
+    cards: list[RuleCard] = []
+    dropped = 0
     for r in _json(resp)["rules"]:
-        number = re.search(r"\d+(?:[./]\d+)+", r["section"])
-        if (
-            len(r["quote"].strip()) < 15
-            or _norm(r["quote"]) not in text
-            or not number
-            or number.group() not in ordinance_text
-        ):
+        if len(r["quote"].strip()) < 15 or not quote_in_section(ordinance_text, r["section"], r["quote"]):
             dropped += 1
             continue
         cards.append(
-            {
-                "id": f"R{len(cards) + 1}",
-                "source": source,
-                **{k: r[k].strip() for k in ("topic", "section", "requirement", "quote")},
-            }
+            RuleCard(
+                id=f"R{len(cards) + 1}",
+                source=source,
+                topic=str(r["topic"]).strip(),
+                section=str(r["section"]).strip(),
+                requirement=str(r["requirement"]).strip(),
+                quote=str(r["quote"]).strip(),
+            )
         )
     return cards, dropped
