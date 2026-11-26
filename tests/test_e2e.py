@@ -102,14 +102,10 @@ class EndToEnd(unittest.TestCase):
         ):
             self.assertIn(want, text)
         self.assertNotIn("HANDOVER GUIDE", text)
-        self.assertNotIn(
-            "Dishwasher.", text.replace("Dishwasher mentioned", "")
-        )  # the refused claim never lands
+        self.assertNotIn("Dishwasher.", text.replace("Dishwasher mentioned", ""))  # the refused claim never lands
 
     def test_trace_records_every_call_and_cost(self):
-        lines = [
-            json.loads(x) for x in (self.d / "ledger.jsonl").read_text().splitlines()
-        ]
+        lines = [json.loads(x) for x in (self.d / "ledger.jsonl").read_text().splitlines()]
         reserves = [x for x in lines if x["event"] == "reserve"]
         done = [x for x in lines if x["event"] == "done"]
         self.assertEqual(len(reserves), len(done))
@@ -118,9 +114,7 @@ class EndToEnd(unittest.TestCase):
         self.assertTrue(any(p.startswith("transcribe:") for p in purposes))
         self.assertTrue(any(p.startswith("survey:") for p in purposes))
         self.assertIn("agent:step1", purposes)
-        self.assertNotIn(
-            "fake", (self.d / "ledger.jsonl").read_text().replace('"fake"', "")
-        )
+        self.assertNotIn("fake", (self.d / "ledger.jsonl").read_text().replace('"fake"', ""))
 
     def test_rerun_pays_nothing_for_cached_steps(self):
         before = len((self.d / "ledger.jsonl").read_text().splitlines())
@@ -140,6 +134,4 @@ class EndToEnd(unittest.TestCase):
             for x in (self.d / "ledger.jsonl").read_text().splitlines()[before:]
             if json.loads(x)["event"] == "reserve"
         ]
-        self.assertTrue(
-            all(p.startswith("agent:") for p in new), new
-        )  # no transcribe or survey again
+        self.assertTrue(all(p.startswith("agent:") for p in new), new)  # no transcribe or survey again

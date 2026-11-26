@@ -141,9 +141,7 @@ class ClientTest(unittest.TestCase):
         self.assertLessEqual(client.spent(), 8.00)
 
     def test_worst_case_covers_the_count_and_the_output_cap(self):
-        self.assertGreater(
-            client.worst_case(3000, 1000), 3000 * 0.10e-6 + 1000 * 0.50e-6
-        )
+        self.assertGreater(client.worst_case(3000, 1000), 3000 * 0.10e-6 + 1000 * 0.50e-6)
         self.assertAlmostEqual(
             client.worst_case(250_000, 10),
             (int(250_000 * 1.10) + 50) * 0.30e-6 + 10 * 1.50e-6,
@@ -237,9 +235,7 @@ class ClientTest(unittest.TestCase):
     def test_real_endpoint_refuses_any_other_ledger(self):
         client.URL = client.REAL_URL
         with (
-            mock.patch.object(
-                client, "_post", side_effect=AssertionError("no request may be sent")
-            ),
+            mock.patch.object(client, "_post", side_effect=AssertionError("no request may be sent")),
             self.assertRaisesRegex(client.BudgetError, "one ledger"),
         ):
             client.call(TEXT, purpose="t")

@@ -11,8 +11,10 @@ import base64
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 from ember import client
+from launch.models import Json, Manifest, Observation, Respond, RuleCard, TranscriptLine
 
 KINDS = [
     "bedroom",
@@ -35,7 +37,7 @@ BATCH = 10
 SLACK = 0.6
 
 
-def _schema(name, schema):
+def _schema(name: str, schema: Json) -> Json:
     return {
         "text": {
             "format": {
@@ -48,11 +50,11 @@ def _schema(name, schema):
     }
 
 
-def _json(resp):
+def _json(resp: Json) -> Any:
     return json.loads(client.output_text(resp))
 
 
-def transcribe(run_dir, manifest, *, respond=client.respond):
+def transcribe(run_dir: str | Path, manifest: Manifest, *, respond: Respond = client.respond) -> list[TranscriptLine]:
     lines = []
     schema = {
         "type": "object",
@@ -76,7 +78,10 @@ def transcribe(run_dir, manifest, *, respond=client.respond):
         content = [
             {
                 "type": "input_text",
-                "text": "Transcribe the speech. One line per sentence; t is seconds from the start of this clip. Leave out silence and noise.",
+                "text": (
+                    "Transcribe the speech. One line per sentence; t is seconds from the start of this clip. "
+                    "Leave out silence and noise."
+                ),
             },
             {"type": "input_audio", "input_audio": {"data": data, "format": "mp3"}},
         ]
@@ -97,7 +102,9 @@ def transcribe(run_dir, manifest, *, respond=client.respond):
     return sorted(lines, key=lambda x: x["t"])
 
 
-def survey(run_dir, manifest, transcript, *, respond=client.respond):
+def survey(
+    run_dir: str | Path, manifest: Manifest, transcript: list[TranscriptLine], *, respond: Respond = client.respond
+) -> tuple[list[Observation], int]:
     """Ember looks at frames in batches and lists what is there. Returns (observations, dropped)."""
     schema = {
         "type": "object",
@@ -131,9 +138,7 @@ def survey(run_dir, manifest, transcript, *, respond=client.respond):
     for i in range(0, len(frames), BATCH):
         batch = frames[i : i + BATCH]
         lo, hi = batch[0]["t"] - 5, batch[-1]["t"] + 5
-        said = " ".join(
-            f"[{x['t']}] {x['text']}" for x in transcript if lo <= x["t"] <= hi
-        )
+        said = " ".join(f"[{x['t']}] {x['text']}" for x in transcript if lo <= x["t"] <= hi)
         content = [
             {
                 "type": "input_text",
@@ -159,12 +164,7 @@ def survey(run_dir, manifest, transcript, *, respond=client.respond):
         times = [f["t"] for f in batch]
         for o in _json(resp)["observations"]:
             t = min(times, key=lambda x: abs(x - o["t"]))
-            if (
-                abs(t - o["t"]) > SLACK
-                or o["kind"] not in KINDS
-                or not o["room"].strip()
-                or not o["label"].strip()
-            ):
+            if abs(t - o["t"]) > SLACK or o["kind"] not in KINDS or not o["room"].strip() or not o["label"].strip():
                 dropped += 1
                 continue
             observations.append(
@@ -178,15 +178,11 @@ def survey(run_dir, manifest, transcript, *, respond=client.respond):
     return observations, dropped
 
 
-def _norm(s):
-    return (
-        re.sub(r"\s+", " ", s.replace("’", "'").replace("“", '"').replace("”", '"'))
-        .strip()
-        .lower()
-    )
+def _norm(s: str) -> str:
+    return re.sub(r"\s+", " ", s.replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')).strip().lower()
 
 
-def rule_cards(ordinance_text, source, *, respond=client.respond):
+def rule_cards(ordinance_text: str, source: str, *, respond: Respond = client.respond) -> tuple[list[RuleCard], int]:
     """Ember turns ordinance text into rule cards; code keeps only cards whose quote is really in the text."""
     schema = {
         "type": "object",
@@ -222,9 +218,9 @@ def rule_cards(ordinance_text, source, *, respond=client.respond):
         {
             "type": "input_text",
             "text": (
-                "From the legal text below, list every requirement that applies to someone renting out a home to guests: "
-                "licences, registration, inspections, occupancy, smoke and carbon monoxide alarms, extinguishers, exits, "
-                "parking, taxes. For each, copy the exact supporting words as the quote.\n\n"
+                "From the legal text below, list every requirement that applies to someone renting out a home "
+                "to guests: licences, registration, inspections, occupancy, smoke and carbon monoxide alarms, "
+                "extinguishers, exits, parking, taxes. For each, copy the exact supporting words as the quote.\n\n"
                 + ordinance_text
             ),
         }
@@ -250,10 +246,7 @@ def rule_cards(ordinance_text, source, *, respond=client.respond):
             {
                 "id": f"R{len(cards) + 1}",
                 "source": source,
-                **{
-                    k: r[k].strip()
-                    for k in ("topic", "section", "requirement", "quote")
-                },
+                **{k: r[k].strip() for k in ("topic", "section", "requirement", "quote")},
             }
         )
     return cards, dropped

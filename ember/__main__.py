@@ -8,9 +8,7 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     try:
         if args[:1] == ["spend"]:
-            print(
-                f"spent ${client.spent():.4f} of ${client.cap_usd():.2f} cap ({client.LEDGER})"
-            )
+            print(f"spent ${client.spent():.4f} of ${client.cap_usd():.2f} cap ({client.LEDGER})")
         elif args[:1] == ["external"] and len(args) >= 3:
             usd = client.add_external(args[1], " ".join(args[2:]))
             print(f"recorded ${usd:.4f}; spent ${client.spent():.4f}")

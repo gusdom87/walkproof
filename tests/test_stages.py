@@ -41,9 +41,7 @@ class StagesTest(unittest.TestCase):
         self.dir = d
         self.manifest = {
             "duration": 90.0,
-            "frames": [
-                {"file": f"frames/f_{i:05d}.jpg", "t": i * 2.0} for i in range(12)
-            ],
+            "frames": [{"file": f"frames/f_{i:05d}.jpg", "t": i * 2.0} for i in range(12)],
             "audio": [
                 {"file": "audio/a_000.mp3", "start": 0.0},
                 {"file": "audio/a_001.mp3", "start": 60.0},
@@ -111,9 +109,7 @@ class StagesTest(unittest.TestCase):
                 }
             ),
         )
-        obs, dropped = stages.survey(
-            self.dir, self.manifest, [{"t": 3.0, "text": "bedroom"}], respond=ember
-        )
+        obs, dropped = stages.survey(self.dir, self.manifest, [{"t": 3.0, "text": "bedroom"}], respond=ember)
         self.assertEqual(
             obs,
             [

@@ -12,11 +12,13 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from launch.models import AudioChunk, Frame, Manifest
+
 FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 FFPROBE = shutil.which("ffprobe") or "ffprobe"
 
 
-def duration(video):
+def duration(video: str | Path) -> float:
     out = subprocess.run(
         [
             FFPROBE,
@@ -35,7 +37,9 @@ def duration(video):
     return float(out.strip())
 
 
-def sample(video, out_dir, every=2.0, width=768, audio_chunk=60.0):
+def sample(
+    video: str | Path, out_dir: str | Path, every: float = 2.0, width: int = 768, audio_chunk: float = 60.0
+) -> Manifest:
     """Write frames and audio chunks into out_dir and return the manifest (also saved as manifest.json)."""
     out = Path(out_dir)
     (out / "frames").mkdir(parents=True, exist_ok=True)
@@ -63,19 +67,13 @@ def sample(video, out_dir, every=2.0, width=768, audio_chunk=60.0):
     )
     if run.returncode != 0:
         raise RuntimeError(f"ffmpeg frames failed: {run.stderr[-800:]}")
-    times = [
-        float(t)
-        for t in re.findall(r"Parsed_showinfo.*?pts_time:\s*([0-9.]+)", run.stderr)
-    ]
+    times = [float(t) for t in re.findall(r"Parsed_showinfo.*?pts_time:\s*([0-9.]+)", run.stderr)]
     files = sorted((out / "frames").glob("f_*.jpg"))
     if len(files) != len(times):
         raise RuntimeError(f"{len(files)} frames but {len(times)} timestamps")
-    frames = [
-        {"file": f"frames/{f.name}", "t": round(t, 2)}
-        for f, t in zip(files, times, strict=True)
-    ]
+    frames: list[Frame] = [{"file": f"frames/{f.name}", "t": round(t, 2)} for f, t in zip(files, times, strict=True)]
 
-    audio = []
+    audio: list[AudioChunk] = []
     if _has_audio(video):
         run = subprocess.run(
             [
@@ -113,7 +111,7 @@ def sample(video, out_dir, every=2.0, width=768, audio_chunk=60.0):
             for i, f in enumerate(sorted((out / "audio").glob("a_*.mp3")))
         ]
 
-    manifest = {
+    manifest: Manifest = {
         "video": Path(video).name,
         "duration": round(duration(video), 2),
         "every": every,
@@ -124,7 +122,7 @@ def sample(video, out_dir, every=2.0, width=768, audio_chunk=60.0):
     return manifest
 
 
-def _has_audio(video):
+def _has_audio(video: str | Path) -> bool:
     out = subprocess.run(
         [
             FFPROBE,

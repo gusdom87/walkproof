@@ -118,51 +118,23 @@ class AgentTest(unittest.TestCase):
         s = run(session(), respond=FakeEmber(GOOD))
         self.assertTrue(s.done)
         self.assertEqual(s.refusals, 0)
-        self.assertEqual(
-            [len(s.docs[d]) for d in ("permit", "escape", "listing")], [2, 1, 1]
-        )
+        self.assertEqual([len(s.docs[d]) for d in ("permit", "escape", "listing")], [2, 1, 1])
         self.assertEqual(s.quote["minutes"], 30 + 20 + 25 + 25 + 5)
 
     def test_claims_without_evidence_are_refused(self):
         s = session()
-        self.assertFalse(
-            s.add_item("listing", "Kitchen", "Dishwasher.", [])["ok"]
-        )  # no frame
-        self.assertFalse(
-            s.add_item("listing", "Kitchen", "Dishwasher.", [99.0])["ok"]
-        )  # no such frame
-        self.assertFalse(
-            s.add_item("listing", "Kitchen", "Dishwasher.", [14.0])["ok"]
-        )  # frame, nothing observed
-        self.assertTrue(
-            s.add_item("listing", "Kitchen", "Extinguisher under the sink.", [12.2])[
-                "ok"
-            ]
-        )  # within slack
+        self.assertFalse(s.add_item("listing", "Kitchen", "Dishwasher.", [])["ok"])  # no frame
+        self.assertFalse(s.add_item("listing", "Kitchen", "Dishwasher.", [99.0])["ok"])  # no such frame
+        self.assertFalse(s.add_item("listing", "Kitchen", "Dishwasher.", [14.0])["ok"])  # frame, nothing observed
+        self.assertTrue(s.add_item("listing", "Kitchen", "Extinguisher under the sink.", [12.2])["ok"])  # within slack
         self.assertEqual(s.docs["listing"][0]["frames"], [12.0])
 
     def test_permit_lines_need_a_real_rule_and_status(self):
         s = session()
-        self.assertFalse(
-            s.add_item(
-                "permit", "X", "Licence posted.", [4.0], rule_id="R9", status="met"
-            )["ok"]
-        )
-        self.assertFalse(
-            s.add_item(
-                "permit", "X", "Smoke alarm.", [4.0], rule_id="R1", status="maybe"
-            )["ok"]
-        )
-        self.assertFalse(
-            s.add_item("permit", "X", "Smoke alarm.", [], rule_id="R1", status="met")[
-                "ok"
-            ]
-        )
-        self.assertTrue(
-            s.add_item(
-                "permit", "X", "CO alarm not seen.", [], rule_id="R2", status="not_seen"
-            )["ok"]
-        )
+        self.assertFalse(s.add_item("permit", "X", "Licence posted.", [4.0], rule_id="R9", status="met")["ok"])
+        self.assertFalse(s.add_item("permit", "X", "Smoke alarm.", [4.0], rule_id="R1", status="maybe")["ok"])
+        self.assertFalse(s.add_item("permit", "X", "Smoke alarm.", [], rule_id="R1", status="met")["ok"])
+        self.assertTrue(s.add_item("permit", "X", "CO alarm not seen.", [], rule_id="R2", status="not_seen")["ok"])
         paperwork = s.add_item(
             "permit",
             "Y",

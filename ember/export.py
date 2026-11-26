@@ -9,9 +9,12 @@ quote enacted law, full of section numbers and dates.
 
 import json
 import re
+from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import Any
 
 from . import client
+from .client import Json
 
 FLAGS = {
     "email": re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"),
@@ -21,17 +24,15 @@ FLAGS = {
 }
 
 
-def load_redactions(path):
+def load_redactions(path: str | Path) -> list[str]:
     p = Path(path)
     if not p.exists():
         return []
     lines = [x.strip() for x in p.read_text().splitlines()]
-    return sorted(
-        {x for x in lines if x and not x.startswith("#")}, key=len, reverse=True
-    )
+    return sorted({x for x in lines if x and not x.startswith("#")}, key=len, reverse=True)
 
 
-def _walk(v, fn):
+def _walk(v: Any, fn: Callable[[str], str]) -> Any:
     if isinstance(v, dict):
         return {k: _walk(x, fn) for k, x in v.items()}
     if isinstance(v, list):
@@ -39,14 +40,14 @@ def _walk(v, fn):
     return fn(v) if isinstance(v, str) else v
 
 
-def _strings(v):
+def _strings(v: Any) -> list[str]:
     out = []
     _walk(v, lambda s: out.append(s) or s)
     return out
 
 
-def build(entries, redactions=()):
-    def redact(s):
+def build(entries: list[Json], redactions: Sequence[str] = ()) -> tuple[Json, list[Json]]:
+    def redact(s: str) -> str:
         for r in redactions:
             s = s.replace(r, "[redacted]")
         return s
@@ -73,9 +74,7 @@ def build(entries, redactions=()):
         )
         calls.append(call)
         if not str(call["purpose"]).startswith("rules:"):
-            for text in _strings(
-                {"request": call["request"]["input"], "output": call["output_text"]}
-            ):
+            for text in _strings({"request": call["request"]["input"], "output": call["output_text"]}):
                 if text.startswith("<") and "sha256:" in text:
                     continue  # media placeholder
                 for kind, rx in FLAGS.items():
@@ -108,22 +107,19 @@ def build(entries, redactions=()):
         "external_cost_usd": round(sum(e["cost_usd"] for e in external), 6),
         "total_cost_usd": round(client.spent(entries), 6),
     }
-    return {"summary": summary, "external_spend": external, "calls": calls}, list(
-        seen.values()
-    )
+    return {"summary": summary, "external_spend": external, "calls": calls}, list(seen.values())
 
 
-def main(out, redact_file):
+def main(out: str | Path, redact_file: str | Path) -> list[Json]:
     trace, flags = build(client._read(), load_redactions(redact_file))
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(out).write_text(json.dumps(trace, indent=2))
     s = trace["summary"]
     print(
-        f"{s['calls']} calls, {s['input_tokens']} in / {s['output_tokens']} out tokens, total ${s['total_cost_usd']:.4f} -> {out}"
+        f"{s['calls']} calls, {s['input_tokens']} in / {s['output_tokens']} out tokens, "
+        f"total ${s['total_cost_usd']:.4f} -> {out}"
     )
     print(f"{len(flags)} items to check before publishing" + (":" if flags else "."))
     for f in flags:
-        print(
-            f"  [{f['kind']}] {f['match']!r} x{f['times']}, first in call {f['call']}: ...{f['context']}..."
-        )
+        print(f"  [{f['kind']}] {f['match']!r} x{f['times']}, first in call {f['call']}: ...{f['context']}...")
     return flags

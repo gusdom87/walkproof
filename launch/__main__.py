@@ -1,6 +1,6 @@
 """Launch Agent command line.
 
-python -m launch rules <text-file> --source "<name>" --out rules/<city>.json
+python -m launch rules <text-file>... --out rules/<city>.json
 python -m launch walk <video> --rules rules/<city>.json --property "<name>" --out runs/<name>
 
 Every step saves its result in the run folder and is skipped on a re-run, so nothing is paid for twice.
@@ -8,79 +8,65 @@ Every step saves its result in the run folder and is skipped on a re-run, so not
 
 import argparse
 import json
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any, cast
 
 from ember import client
 from launch import agent, frames, render, stages
+from launch.models import Manifest, RuleCard, Survey, TranscriptLine
 
 
-def cached(path, make):
-    path = Path(path)
+def cached[T](path: Path, make: Callable[[], T]) -> T:
+    """Load a step's saved result, or run the step and save it."""
     if path.exists():
-        return json.loads(path.read_text())
+        return cast(T, json.loads(path.read_text()))
     value = make()
     path.write_text(json.dumps(value, indent=2))
     return value
 
 
-def cmd_rules(a):
+def cmd_rules(a: argparse.Namespace) -> None:
     """Each text file's first line, up to the first colon, names its source."""
-    cards, dropped = [], 0
+    cards: list[RuleCard] = []
+    dropped = 0
     for path in a.text:
         text = Path(path).read_text()
-        got, lost = stages.rule_cards(
-            text, text.split("\n", 1)[0].split(":", 1)[0].strip()
-        )
+        got, lost = stages.rule_cards(text, text.split("\n", 1)[0].split(":", 1)[0].strip())
         cards += got
         dropped += lost
     for n, c in enumerate(cards, 1):
         c["id"] = f"R{n}"
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(cards, indent=2))
-    print(
-        f"{len(cards)} rule cards kept, {dropped} dropped (quote or section not found word for word) -> {a.out}"
-    )
+    print(f"{len(cards)} rule cards kept, {dropped} dropped (quote or section not found word for word) -> {a.out}")
 
 
-def cmd_walk(a):
+def _survey(out: Path, manifest: Manifest, transcript: list[TranscriptLine]) -> Survey:
+    observations, dropped = stages.survey(out, manifest, transcript)
+    return {"observations": observations, "dropped": dropped}
+
+
+def cmd_walk(a: argparse.Namespace) -> None:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     before = client.spent()
-    manifest = cached(out / "manifest.json", lambda: frames.sample(a.video, out))
-    transcript = cached(
-        out / "transcript.json", lambda: stages.transcribe(out, manifest)
-    )
-    survey = cached(
-        out / "survey.json",
-        lambda: dict(
-            zip(
-                ("observations", "dropped"),
-                stages.survey(out, manifest, transcript),
-                strict=True,
-            )
-        ),
-    )
-    rules = json.loads(Path(a.rules).read_text())
-    session = agent.Session(
-        survey["observations"], rules, [f["t"] for f in manifest["frames"]]
-    )
+    manifest: Manifest = cached(out / "manifest.json", lambda: frames.sample(a.video, out))
+    transcript: list[TranscriptLine] = cached(out / "transcript.json", lambda: stages.transcribe(out, manifest))
+    survey: Survey = cached(out / "survey.json", lambda: _survey(out, manifest, transcript))
+    rules = cast(list[RuleCard], json.loads(Path(a.rules).read_text()))
+    session = agent.Session(survey["observations"], rules, [f["t"] for f in manifest["frames"]])
     agent.run(session)
-    (out / "docs.json").write_text(
-        json.dumps(
-            {
-                "docs": session.docs,
-                "quote": session.quote,
-                "review": session.review,
-                "refusals": session.refusals,
-                "finished": session.done,
-            },
-            indent=2,
-        )
-    )
+    record: dict[str, Any] = {
+        "docs": session.docs,
+        "quote": session.quote,
+        "review": session.review,
+        "refusals": session.refusals,
+        "finished": session.done,
+    }
+    (out / "docs.json").write_text(json.dumps(record, indent=2))
     if not session.done:
-        raise SystemExit(
-            f"agent stopped before finishing ({session.refusals} refusals); see {out / 'docs.json'}"
-        )
+        raise SystemExit(f"agent stopped before finishing ({session.refusals} refusals); see {out / 'docs.json'}")
     cost = client.spent() - before
     pdf = render.build_pdf(session, out, property_name=a.property, cost_usd=cost)
     print(
@@ -89,13 +75,13 @@ def cmd_walk(a):
     )
 
 
-def main():
-    p = argparse.ArgumentParser(prog="launch")
+def main() -> None:
+    p = argparse.ArgumentParser(prog="launch-agent", description="Ray-Ban walk-through to a launch pack, on Muse Ember")
     sub = p.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("rules")
+    r = sub.add_parser("rules", help="turn ordinance text files into checked rule cards")
     r.add_argument("text", nargs="+")
     r.add_argument("--out", required=True)
-    w = sub.add_parser("walk")
+    w = sub.add_parser("walk", help="turn a walk-through video into the launch pack")
     w.add_argument("video")
     w.add_argument("--rules", required=True)
     w.add_argument("--property", required=True)

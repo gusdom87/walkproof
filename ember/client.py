@@ -21,23 +21,21 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
+
+Json = dict[str, Any]
 
 MODEL = "muse-ember-1.0"
 REAL_URL = "https://api.meta.ai/v1/responses"
 DEFAULT_LEDGER = Path(__file__).resolve().parent.parent / "private" / "ledger.jsonl"
-RECONCILE_MAX_AGE_H = (
-    72  # live calls need a recent check of the ledger against Meta's usage page
-)
+RECONCILE_MAX_AGE_H = 72  # live calls need a recent check of the ledger against Meta's usage page
 MAX_CAP_USD = 8.00  # Gus's standing budget for the hackathon (ends 2026-12-02); can be lowered, never raised
 URL = os.environ.get("EMBER_URL", REAL_URL)
 # A different ledger is allowed only against a test server: real spend has one ledger.
-LEDGER = (
-    Path(os.environ["EMBER_LEDGER"])
-    if URL != REAL_URL and os.environ.get("EMBER_LEDGER")
-    else DEFAULT_LEDGER
-)
+LEDGER = Path(os.environ["EMBER_LEDGER"]) if URL != REAL_URL and os.environ.get("EMBER_LEDGER") else DEFAULT_LEDGER
 
 # USD per token, Meta pricing page (2026-11-25). Over 200K input the whole request reprices.
 IN, CACHED, OUT = 0.10e-6, 0.004e-6, 0.50e-6
@@ -50,20 +48,18 @@ class BudgetError(Exception):
     pass
 
 
-def cap_usd():
+def cap_usd() -> float:
     raw = os.environ.get("EMBER_CAP_USD", str(MAX_CAP_USD))
     try:
         cap = float(raw)
     except ValueError:
         raise BudgetError(f"EMBER_CAP_USD is not a number: {raw!r}") from None
     if not math.isfinite(cap) or cap < 0:
-        raise BudgetError(
-            f"EMBER_CAP_USD must be a finite amount of 0 or more, got {raw!r}"
-        )
+        raise BudgetError(f"EMBER_CAP_USD must be a finite amount of 0 or more, got {raw!r}")
     return min(cap, MAX_CAP_USD)
 
 
-def cost(usage):
+def cost(usage: Json) -> float:
     i = int(usage.get("input_tokens", 0))
     o = int(usage.get("output_tokens", 0))
     if i > LONG_CONTEXT:
@@ -72,7 +68,7 @@ def cost(usage):
     return (i - c) * IN + c * CACHED + o * OUT
 
 
-def worst_case(input_tokens, max_output_tokens):
+def worst_case(input_tokens: int, max_output_tokens: int) -> float:
     """Most a request can cost: padded input count plus the full output cap, at its tier."""
     padded = int(input_tokens * COUNT_MARGIN) + 50
     if padded > LONG_CONTEXT:
@@ -80,7 +76,7 @@ def worst_case(input_tokens, max_output_tokens):
     return padded * IN + max_output_tokens * OUT
 
 
-def spent(entries=None):
+def spent(entries: list[Json] | None = None) -> float:
     """Money counted against the cap: actual cost of finished calls, worst case of unfinished ones."""
     entries = _read() if entries is None else entries
     reserved, done = {}, {}
@@ -90,24 +86,17 @@ def spent(entries=None):
     for e in entries:
         for k in ("cost_usd", "worst_case_usd"):
             if k in e and not _valid_amount(e[k]):
-                raise BudgetError(
-                    f"ledger entry {e.get('id')} has an invalid {k}: {e[k]!r}"
-                )
+                raise BudgetError(f"ledger entry {e.get('id')} has an invalid {k}: {e[k]!r}")
     total = sum(e["cost_usd"] for e in done.values())
     total += sum(e["worst_case_usd"] for k, e in reserved.items() if k not in done)
     return total + sum(e["cost_usd"] for e in entries if e["event"] == "external")
 
 
-def _valid_amount(v):
-    return (
-        isinstance(v, (int, float))
-        and not isinstance(v, bool)
-        and math.isfinite(v)
-        and v >= 0
-    )
+def _valid_amount(v: object) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
 
 
-def add_external(usd, note):
+def add_external(usd: str | float, note: str) -> float:
     """Record spend on the same Meta account made outside this client (it counts toward the cap)."""
     try:
         amount = float(usd)
@@ -130,7 +119,7 @@ def add_external(usd, note):
     return amount
 
 
-def add_reconcile(meta_usd, note):
+def add_reconcile(meta_usd: str | float, note: str) -> float:
     """Record that the ledger was checked against Meta's usage page. The ledger must cover what Meta shows."""
     try:
         amount = float(meta_usd)
@@ -144,7 +133,8 @@ def add_reconcile(meta_usd, note):
         total = spent()
         if total + 1e-9 < amount:
             raise BudgetError(
-                f"Meta shows ${amount:.4f} but the ledger totals ${total:.4f}: record the difference with 'external' first"
+                f"Meta shows ${amount:.4f} but the ledger totals ${total:.4f}: "
+                "record the difference with 'external' first"
             )
         _append(
             {
@@ -160,7 +150,7 @@ def add_reconcile(meta_usd, note):
     return total
 
 
-def require_reconciled(entries):
+def require_reconciled(entries: list[Json]) -> None:
     """Live calls only from a ledger with a recent reconciliation (a fresh clone or an empty ledger is refused)."""
     checks = [e for e in entries if e.get("event") == "reconcile"]
     if not checks:
@@ -174,7 +164,7 @@ def require_reconciled(entries):
         )
 
 
-def image_part(path):
+def image_part(path: str | Path) -> Json:
     data = Path(path).read_bytes()
     mime = "image/png" if str(path).lower().endswith(".png") else "image/jpeg"
     return {
@@ -183,21 +173,21 @@ def image_part(path):
     }
 
 
-def call(content, **kw):
+def call(content: list[Json], **kw: Any) -> tuple[str, Json]:
     """Send one user message to Muse Ember. Returns (output_text, response_json)."""
     resp = respond([{"type": "message", "role": "user", "content": content}], **kw)
     return output_text(resp), resp
 
 
-def respond(items, *, purpose, max_output_tokens=2000, effort="low", extra=None):
+def respond(
+    items: list[Json], *, purpose: str, max_output_tokens: int = 2000, effort: str = "low", extra: Json | None = None
+) -> Json:
     """Send Responses input items; extra holds tools, previous_response_id, text format."""
     key = os.environ.get("MODEL_API_KEY")
     if not key:
         raise BudgetError("MODEL_API_KEY is not set")
     if URL == REAL_URL and Path(LEDGER).resolve() != DEFAULT_LEDGER.resolve():
-        raise BudgetError(
-            f"real calls must use the one ledger {DEFAULT_LEDGER}, not {LEDGER}"
-        )
+        raise BudgetError(f"real calls must use the one ledger {DEFAULT_LEDGER}, not {LEDGER}")
     if URL == REAL_URL:
         require_reconciled(_read())
     body = {
@@ -209,9 +199,7 @@ def respond(items, *, purpose, max_output_tokens=2000, effort="low", extra=None)
     }
     counted = count_tokens(body, key)
     if counted > LONG_CONTEXT:
-        raise BudgetError(
-            f"{counted} input tokens is over {LONG_CONTEXT}; split the request"
-        )
+        raise BudgetError(f"{counted} input tokens is over {LONG_CONTEXT}; split the request")
     worst = worst_case(counted, max_output_tokens)
     call_id = uuid.uuid4().hex[:12]
     with _locked():
@@ -262,7 +250,7 @@ def respond(items, *, purpose, max_output_tokens=2000, effort="low", extra=None)
     return resp
 
 
-def count_tokens(body, key):
+def count_tokens(body: Json, key: str) -> int:
     """Meta's preflight count for exactly this request. Fails closed."""
     fields = ("model", "input", "tools", "previous_response_id", "text", "instructions")
     status, resp, err = _post(
@@ -277,7 +265,7 @@ def count_tokens(body, key):
     return n
 
 
-def _post(url, body, key, timeout):
+def _post(url: str, body: Json, key: str, timeout: int) -> tuple[int | None, Json | None, str | None]:
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode(),
@@ -293,32 +281,23 @@ def _post(url, body, key, timeout):
         return None, None, str(e)
 
 
-def _complete(usage):
-    return all(
-        isinstance(usage.get(k), int) and usage[k] >= 0
-        for k in ("input_tokens", "output_tokens")
-    )
+def _complete(usage: Json) -> bool:
+    return all(isinstance(usage.get(k), int) and usage[k] >= 0 for k in ("input_tokens", "output_tokens"))
 
 
-def output_text(resp):
+def output_text(resp: Json) -> str:
     parts = []
     for item in resp.get("output", []):
         if item.get("type") == "message":
-            parts += [
-                c.get("text", "")
-                for c in item.get("content", [])
-                if c.get("type") == "output_text"
-            ]
+            parts += [c.get("text", "") for c in item.get("content", []) if c.get("type") == "output_text"]
     return "".join(parts)
 
 
-def _redact(body):
+def _redact(body: Json) -> Json:
     """Keep prompts readable in the trace: media becomes its hash and size."""
 
-    def walk(v):
-        if (
-            isinstance(v, dict) and isinstance(v.get("data"), str) and "format" in v
-        ):  # input_audio
+    def walk(v: Any) -> Any:
+        if isinstance(v, dict) and isinstance(v.get("data"), str) and "format" in v:  # input_audio
             raw = base64.b64decode(v["data"])
             return {
                 **v,
@@ -336,26 +315,24 @@ def _redact(body):
     return walk(body)
 
 
-def _now():
+def _now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%S%z")
 
 
-def _read():
+def _read() -> list[Json]:
     if not LEDGER.exists():
         return []
-    return [
-        json.loads(line) for line in LEDGER.read_text().splitlines() if line.strip()
-    ]
+    return [json.loads(line) for line in LEDGER.read_text().splitlines() if line.strip()]
 
 
-def _append(entry):
+def _append(entry: Json) -> None:
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
     with LEDGER.open("a") as f:
         f.write(json.dumps(entry) + "\n")
 
 
 @contextmanager
-def _locked():
+def _locked() -> Iterator[None]:
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
     with open(LEDGER.with_suffix(".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)

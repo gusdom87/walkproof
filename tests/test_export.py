@@ -54,9 +54,7 @@ LEDGER = [
         "The lockbox code is 4821. Call me at 815-555-0134 or gus@example.com. 12 Oak Street.",
         0.0002,
     ),
-    reserve(
-        "b", "rules:Lockport", "Sec. 151.29 fee $50 Ord. 20-010 passed 2020 code 1640"
-    ),
+    reserve("b", "rules:Lockport", "Sec. 151.29 fee $50 Ord. 20-010 passed 2020 code 1640"),
     done("b", "{}", 0.001),
     reserve("c", "survey:0", "t=12.0 frames"),  # never finished: counted at worst case
 ]
@@ -70,9 +68,7 @@ class ExportTest(unittest.TestCase):
         calls = {c["id"]: c for c in self.trace["calls"]}
         self.assertEqual(set(calls), {"a", "b", "c"})
         self.assertEqual(calls["a"]["model"], "muse-ember-1.0")
-        self.assertEqual(
-            calls["a"]["request"]["input"][0]["content"][0]["text"], "Transcribe."
-        )
+        self.assertEqual(calls["a"]["request"]["input"][0]["content"][0]["text"], "Transcribe.")
         self.assertEqual(calls["a"]["usage"]["output_tokens"], 20)
         self.assertFalse(calls["c"]["finished"])
         self.assertEqual(calls["c"]["cost_usd"], 0.01)

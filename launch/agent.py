@@ -8,8 +8,11 @@ can fix it. Whatever Ember gives up on goes to the review list.
 """
 
 import json
+from collections.abc import Iterable
+from typing import Any
 
 from ember import client
+from launch.models import CleanQuote, DocItem, Json, Observation, Respond, RuleCard
 
 DOCS = {
     "permit": "Permit and safety checklist",
@@ -19,111 +22,79 @@ DOCS = {
 STATUSES = ("met", "to_do", "not_seen", "paperwork")
 MAX_STEPS = 40
 TIME_SLACK = 0.6  # seconds between a cited time and a sampled frame
+MAX_TEXT = 300
 
-# Clean-quote assumptions (minutes); shown on the quote so Gus can change them.
+# Clean-quote assumptions (minutes); printed on the quote so the host can adjust them.
 CLEAN_MINUTES = {"base": 30, "bedroom": 20, "bathroom": 25, "kitchen": 25, "bed": 5}
 
-TOOLS = [
-    {
+
+def _tool(name: str, description: str, properties: Json, required: list[str] | None = None) -> Json:
+    return {
         "type": "function",
-        "name": "find_observations",
-        "description": "Search what the walk-through showed. Returns observations with their frame time t (seconds).",
+        "name": name,
+        "description": description,
         "parameters": {
             "type": "object",
-            "properties": {
-                "kind": {
-                    "type": "string",
-                    "description": "Optional kind filter, e.g. smoke_detector, exit, bed",
-                },
-                "room": {"type": "string", "description": "Optional room filter"},
-            },
+            "properties": properties,
+            **({"required": required} if required else {}),
             "additionalProperties": False,
         },
-    },
-    {
-        "type": "function",
-        "name": "find_rules",
-        "description": "Search the city's short-term-rental and safety rules. Returns rule cards with id, requirement and exact quote.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "topic": {
-                    "type": "string",
-                    "description": "A word or two, e.g. smoke, occupancy, license",
-                }
-            },
-            "required": ["topic"],
-            "additionalProperties": False,
+    }
+
+
+TOOLS: list[Json] = [
+    _tool(
+        "find_observations",
+        "Search what the walk-through showed. Returns observations with their frame time t (seconds).",
+        {
+            "kind": {"type": "string", "description": "Optional kind filter, e.g. smoke_detector, exit, bed"},
+            "room": {"type": "string", "description": "Optional room filter"},
         },
-    },
-    {
-        "type": "function",
-        "name": "add_item",
-        "description": (
-            "Add one line to a document. Every line needs evidence: frames (times t of observations that show it). "
-            "A permit line needs rule_id and status: met (frames show it), to_do (rule needs something the walk "
-            "shows is missing or wrong), not_seen (the walk does not show it either way; no frames needed) or "
-            "paperwork (a filing, fee, tax or registration a walk cannot show; no frames needed)."
-        ),
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "doc": {"type": "string", "enum": list(DOCS)},
-                "section": {
-                    "type": "string",
-                    "description": "Heading, e.g. a room name or 'Smoke alarms'",
-                },
-                "text": {"type": "string", "description": "The line, one sentence"},
-                "frames": {"type": "array", "items": {"type": "number"}},
-                "rule_id": {"type": "string"},
-                "status": {"type": "string", "enum": list(STATUSES)},
-            },
-            "required": ["doc", "section", "text", "frames"],
-            "additionalProperties": False,
+    ),
+    _tool(
+        "find_rules",
+        "Search the city's short-term-rental and safety rules. "
+        "Returns rule cards with id, requirement and exact quote.",
+        {"topic": {"type": "string", "description": "A word or two, e.g. smoke, occupancy, license"}},
+        ["topic"],
+    ),
+    _tool(
+        "add_item",
+        "Add one line to a document. Every line needs evidence: frames (times t of observations that show it). "
+        "A permit line needs rule_id and status: met (frames show it), to_do (rule needs something the walk "
+        "shows is missing or wrong), not_seen (the walk does not show it either way; no frames needed) or "
+        "paperwork (a filing, fee, tax or registration a walk cannot show; no frames needed).",
+        {
+            "doc": {"type": "string", "enum": list(DOCS)},
+            "section": {"type": "string", "description": "Heading, e.g. a room name or 'Smoke alarms'"},
+            "text": {"type": "string", "description": "The line, one sentence"},
+            "frames": {"type": "array", "items": {"type": "number"}},
+            "rule_id": {"type": "string"},
+            "status": {"type": "string", "enum": list(STATUSES)},
         },
-    },
-    {
-        "type": "function",
-        "name": "clean_quote",
-        "description": "Make the cleaning quote. Give the counts you saw; code checks them against the observations and does the maths.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "bedrooms": {"type": "integer"},
-                "beds": {"type": "integer"},
-                "bathrooms": {"type": "integer"},
-                "kitchens": {"type": "integer"},
-            },
-            "required": ["bedrooms", "beds", "bathrooms", "kitchens"],
-            "additionalProperties": False,
-        },
-    },
-    {
-        "type": "function",
-        "name": "send_to_review",
-        "description": "Use when something matters but you cannot prove it from the walk. Gus checks these by hand.",
-        "parameters": {
-            "type": "object",
-            "properties": {"text": {"type": "string"}},
-            "required": ["text"],
-            "additionalProperties": False,
-        },
-    },
-    {
-        "type": "function",
-        "name": "finish",
-        "description": "Call once every document is complete.",
-        "parameters": {
-            "type": "object",
-            "properties": {},
-            "additionalProperties": False,
-        },
-    },
+        ["doc", "section", "text", "frames"],
+    ),
+    _tool(
+        "clean_quote",
+        "Make the cleaning quote. Give the counts you saw; "
+        "code checks them against the observations and does the maths.",
+        {k: {"type": "integer"} for k in ("bedrooms", "beds", "bathrooms", "kitchens")},
+        ["bedrooms", "beds", "bathrooms", "kitchens"],
+    ),
+    _tool(
+        "send_to_review",
+        "Use when something matters but you cannot prove it from the walk. The host checks these by hand.",
+        {"text": {"type": "string"}},
+        ["text"],
+    ),
+    _tool("finish", "Call once every document is complete.", {}),
 ]
 
 INSTRUCTIONS = """You are the Launch Agent. A host walked a rental wearing camera glasses and talked.
 From the observations and the city rules, fill four documents using the tools:
-1. permit: go through the city rules (search them with find_rules). Add one line per requirement that applies to the host of this home, with its rule_id and status. Skip rules that are tenant duties, hotel front-desk rules or about how inspectors work. Put filings, fees, taxes and registrations under status paperwork.
+1. permit: go through the city rules (search them with find_rules). Add one line per requirement that applies \
+to the host of this home, with its rule_id and status. Skip rules that are tenant duties, hotel front-desk rules \
+or about how inspectors work. Put filings, fees, taxes and registrations under status paperwork.
 2. escape: per room, the exits, then where the extinguisher and alarms are.
 3. listing: amenities and room-by-room facts guests care about, plus a short photo shot list.
 4. clean_quote: the counts of bedrooms, beds, bathrooms and kitchens.
@@ -132,122 +103,71 @@ Never invent rules, quotes, measurements or prices. Call finish when done."""
 
 
 class Session:
-    def __init__(self, survey, rules, frame_times):
+    """The documents being built, and the checks every tool call must pass."""
+
+    def __init__(self, survey: list[Observation], rules: Iterable[RuleCard], frame_times: Iterable[float]) -> None:
         self.obs = survey
-        self.rules = {r["id"]: r for r in rules}
+        self.rules: dict[str, RuleCard] = {r["id"]: r for r in rules}
         self.frame_times = sorted(frame_times)
-        self.docs = {d: [] for d in DOCS}
-        self.review = []
-        self.quote = None
+        self.docs: dict[str, list[DocItem]] = {d: [] for d in DOCS}
+        self.review: list[str] = []
+        self.quote: CleanQuote | None = None
         self.refusals = 0
         self.done = False
 
     # -- tools --------------------------------------------------------------
-    def find_observations(self, kind=None, room=None):
+    def find_observations(self, kind: str | None = None, room: str | None = None) -> Json:
         hits = [
-            o
-            for o in self.obs
-            if (not kind or o["kind"] == kind)
-            and (not room or room.lower() in o["room"].lower())
+            o for o in self.obs if (not kind or o["kind"] == kind) and (not room or room.lower() in o["room"].lower())
         ]
         return {"observations": hits[:60], "total": len(hits)}
 
-    def find_rules(self, topic):
+    def find_rules(self, topic: str) -> Json:
         words = topic.lower().split()
-        hits = [
-            r
-            for r in self.rules.values()
-            if any(w in (r["requirement"] + " " + r["topic"]).lower() for w in words)
-        ]
+        hits = [r for r in self.rules.values() if any(w in f"{r['requirement']} {r['topic']}".lower() for w in words)]
         return {"rules": hits or list(self.rules.values())[:30]}
 
-    def add_item(self, doc, section, text, frames, rule_id=None, status=None):
+    def add_item(
+        self,
+        doc: str,
+        section: str,
+        text: str,
+        frames: list[float],
+        *,
+        rule_id: str | None = None,
+        status: str | None = None,
+    ) -> Json:
         text, section = text.strip(), section.strip()
-        if doc not in DOCS:
-            return self._refuse(f"doc must be one of {list(DOCS)}")
-        if not text or len(text) > 300 or not section:
-            return self._refuse(
-                "section and text are required; text at most 300 characters"
-            )
-        if doc == "permit":
-            if rule_id not in self.rules:
-                return self._refuse(
-                    f"rule_id {rule_id!r} is not a city rule; use find_rules"
-                )
-            if status not in STATUSES:
-                return self._refuse(f"status must be one of {list(STATUSES)}")
-        cited = []
-        for t in frames:
-            frame = self._frame(t)
-            if frame is None:
-                return self._refuse(
-                    f"no frame at t={t}; cite times returned by find_observations"
-                )
-            if not any(abs(o["t"] - frame) <= TIME_SLACK for o in self.obs):
-                return self._refuse(f"nothing was observed at t={t}")
-            cited.append(frame)
-        needs_frames = doc != "permit" or status in ("met", "to_do")
-        if needs_frames and not cited:
-            return self._refuse("this line needs at least one frame that shows it")
-        if any(i["text"].lower() == text.lower() for i in self.docs[doc]):
-            return self._refuse("already added")
-        self.docs[doc].append(
-            {
-                "section": section,
-                "text": text,
-                "frames": cited,
-                "rule_id": rule_id,
-                "status": status,
-            }
-        )
+        problem, cited = self._check_item(doc, section, text, frames, rule_id, status)
+        if problem:
+            return self._refuse(problem)
+        self.docs[doc].append({"section": section, "text": text, "frames": cited, "rule_id": rule_id, "status": status})
         return {"ok": True}
 
-    def clean_quote(self, bedrooms, beds, bathrooms, kitchens):
-        seen = {
-            k: len({o["room"] for o in self.obs if o["kind"] == k})
-            for k in ("bedroom", "bathroom", "kitchen")
-        }
+    def clean_quote(self, bedrooms: int, beds: int, bathrooms: int, kitchens: int) -> Json:
+        seen = {k: len({o["room"] for o in self.obs if o["kind"] == k}) for k in ("bedroom", "bathroom", "kitchen")}
         seen["bed"] = sum(1 for o in self.obs if o["kind"] == "bed")
-        given = {
-            "bedroom": bedrooms,
-            "bathroom": bathrooms,
-            "kitchen": kitchens,
-            "bed": beds,
-        }
-        wrong = {
-            k: {"given": v, "observed": seen[k]}
-            for k, v in given.items()
-            if v != seen[k]
-        }
+        given = {"bedroom": bedrooms, "bathroom": bathrooms, "kitchen": kitchens, "bed": beds}
+        wrong = {k: {"given": v, "observed": seen[k]} for k, v in given.items() if v != seen[k]}
         if wrong:
-            return self._refuse(
-                f"counts do not match the observations: {json.dumps(wrong)}"
-            )
-        minutes = CLEAN_MINUTES["base"] + sum(
-            CLEAN_MINUTES[k] * v for k, v in given.items()
-        )
-        self.quote = {
-            "counts": given,
-            "minutes": minutes,
-            "assumptions": dict(CLEAN_MINUTES),
-        }
+            return self._refuse(f"counts do not match the observations: {json.dumps(wrong)}")
+        minutes = CLEAN_MINUTES["base"] + sum(CLEAN_MINUTES[k] * v for k, v in given.items())
+        self.quote = {"counts": given, "minutes": minutes, "assumptions": dict(CLEAN_MINUTES)}
         return {"ok": True, "minutes": minutes}
 
-    def send_to_review(self, text):
+    def send_to_review(self, text: str) -> Json:
         self.review.append(text.strip())
         return {"ok": True}
 
-    def finish(self):
-        missing = [d for d, items in self.docs.items() if not items] + (
-            [] if self.quote else ["clean_quote"]
-        )
+    def finish(self) -> Json:
+        missing = [d for d, items in self.docs.items() if not items] + ([] if self.quote else ["clean_quote"])
         if missing:
             return self._refuse(f"not finished: nothing yet in {missing}")
         self.done = True
         return {"ok": True}
 
     # -- plumbing -----------------------------------------------------------
-    def dispatch(self, name, args):
+    def dispatch(self, name: str, args: dict[str, Any]) -> Json:
         if name not in {t["name"] for t in TOOLS}:
             return self._refuse(f"unknown tool {name}")
         try:
@@ -255,20 +175,47 @@ class Session:
         except TypeError as e:
             return self._refuse(f"bad arguments: {e}")
 
-    def _frame(self, t):
+    def _check_item(
+        self, doc: str, section: str, text: str, frames: list[float], rule_id: str | None, status: str | None
+    ) -> tuple[str | None, list[float]]:
+        """The reason a line is refused (or None), and the frame times it cites."""
+        if doc not in DOCS:
+            return f"doc must be one of {list(DOCS)}", []
+        if not text or len(text) > MAX_TEXT or not section:
+            return f"section and text are required; text at most {MAX_TEXT} characters", []
+        if doc == "permit" and rule_id not in self.rules:
+            return f"rule_id {rule_id!r} is not a city rule; use find_rules", []
+        if doc == "permit" and status not in STATUSES:
+            return f"status must be one of {list(STATUSES)}", []
+        cited: list[float] = []
+        for t in frames:
+            frame = self._frame(t)
+            if frame is None:
+                return f"no frame at t={t}; cite times returned by find_observations", []
+            if not any(abs(o["t"] - frame) <= TIME_SLACK for o in self.obs):
+                return f"nothing was observed at t={t}", []
+            cited.append(frame)
+        needs_frames = doc != "permit" or status in ("met", "to_do")
+        if needs_frames and not cited:
+            return "this line needs at least one frame that shows it", []
+        if any(i["text"].lower() == text.lower() for i in self.docs[doc]):
+            return "already added", []
+        return None, cited
+
+    def _frame(self, t: object) -> float | None:
         try:
-            t = float(t)
+            value = float(t)  # type: ignore[arg-type]
         except (TypeError, ValueError):
             return None
-        best = min(self.frame_times, key=lambda f: abs(f - t), default=None)
-        return best if best is not None and abs(best - t) <= TIME_SLACK else None
+        best = min(self.frame_times, key=lambda f: abs(f - value), default=None)
+        return best if best is not None and abs(best - value) <= TIME_SLACK else None
 
-    def _refuse(self, why):
+    def _refuse(self, why: str) -> Json:
         self.refusals += 1
         return {"ok": False, "error": why}
 
 
-def run(session, *, respond=client.respond, max_steps=MAX_STEPS):
+def run(session: Session, *, respond: Respond = client.respond, max_steps: int = MAX_STEPS) -> Session:
     """Drive Ember through the tools until it calls finish (or runs out of steps)."""
     context = json.dumps(
         {
@@ -277,36 +224,24 @@ def run(session, *, respond=client.respond, max_steps=MAX_STEPS):
             "rule_count": len(session.rules),
         }
     )
-    items = [
+    items: list[Json] = [
         {"type": "message", "role": "system", "content": INSTRUCTIONS},
-        {
-            "type": "message",
-            "role": "user",
-            "content": f"Walk-through summary: {context}. Start.",
-        },
+        {"type": "message", "role": "user", "content": f"Walk-through summary: {context}. Start."},
     ]
-    resp = respond(
-        items, purpose="agent:start", extra={"tools": TOOLS}, max_output_tokens=4000
-    )
+    resp = respond(items, purpose="agent:start", extra={"tools": TOOLS}, max_output_tokens=4000)
     for step in range(max_steps):
         calls = [i for i in resp.get("output", []) if i.get("type") == "function_call"]
         if not calls or session.done:
             break
-        outputs = []
+        outputs: list[Json] = []
         for c in calls:
             try:
                 args = json.loads(c.get("arguments") or "{}")
             except json.JSONDecodeError:
                 result = session._refuse("arguments were not valid JSON")
             else:
-                result = session.dispatch(c["name"], args)
-            outputs.append(
-                {
-                    "type": "function_call_output",
-                    "call_id": c["call_id"],
-                    "output": json.dumps(result),
-                }
-            )
+                result = session.dispatch(c["name"], args if isinstance(args, dict) else {})
+            outputs.append({"type": "function_call_output", "call_id": c["call_id"], "output": json.dumps(result)})
         if session.done:
             break
         resp = respond(

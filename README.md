@@ -12,13 +12,14 @@ Entry for the Muse Ember Hackathon (Meta with Cerebral Valley). Nothing private 
 
 ## 2. Setup
 ```
-just setup            # installs the PDF step's packages (npm ci in pdf/)
+just setup            # Python environment (uv sync) and the PDF step's packages (npm ci in pdf/)
 just setup-browser    # only without Chrome or Edge: the matching Chromium
 ```
 
 ## 3. Test
 ```
 just test     # offline: unit tests plus an end-to-end run against a fake Meta server that builds a real PDF
+just ci       # what CI runs: lint, format check, type check (pyright), tests
 ```
 
 ## 4. Run

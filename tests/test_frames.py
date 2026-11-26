@@ -39,9 +39,7 @@ class FramesTest(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.video = Path(cls.tmp.name) / "walk.mp4"
         make_video(cls.video)
-        cls.m = frames.sample(
-            cls.video, Path(cls.tmp.name) / "out", every=2.0, audio_chunk=8.0
-        )
+        cls.m = frames.sample(cls.video, Path(cls.tmp.name) / "out", every=2.0, audio_chunk=8.0)
 
     @classmethod
     def tearDownClass(cls):
@@ -52,9 +50,7 @@ class FramesTest(unittest.TestCase):
         self.assertTrue(all(b - a >= 1.99 for a, b in itertools.pairwise(ts)), ts)
         self.assertTrue(all(0 <= t <= self.m["duration"] for t in ts))
         for f in self.m["frames"]:
-            self.assertTrue(
-                (Path(self.tmp.name) / "out" / f["file"]).stat().st_size > 0
-            )
+            self.assertTrue((Path(self.tmp.name) / "out" / f["file"]).stat().st_size > 0)
 
     def test_still_section_collapses_moving_section_kept(self):
         ts = [f["t"] for f in self.m["frames"]]

@@ -8,6 +8,9 @@ import subprocess
 from datetime import date
 from pathlib import Path
 
+from launch.agent import Session
+from launch.models import DocItem
+
 ROOT = Path(__file__).resolve().parent.parent
 PDF_KIT = ROOT / "pdf"
 BRAND = PDF_KIT / "brand" / "comfi-stays" / "brand.yml"
@@ -20,23 +23,21 @@ STATUS_HEAD = {
 }
 
 
-def md(s):
+def md(s: object) -> str:
     """Model text is data: escape anything Markdown would treat as formatting."""
-    return (
-        re.sub(r"([\\`*_{}\[\]<>()#+!|~])", r"\\\1", str(s)).replace("\n", " ").strip()
-    )
+    return re.sub(r"([\\`*_{}\[\]<>()#+!|~])", r"\\\1", str(s)).replace("\n", " ").strip()
 
 
-def clock(t):
+def clock(t: float) -> str:
     t = round(t)
     return f"{t // 60}:{t % 60:02d}"
 
 
-def seen(frames):
+def seen(frames: list[float]) -> str:
     return f" *(seen at {', '.join(clock(t) for t in frames)})*" if frames else ""
 
 
-def by_section(items):
+def by_section(items: list[DocItem]) -> dict[str, list[DocItem]]:
     out = {}
     for i in items:
         out.setdefault(i["section"], []).append(i)
@@ -44,8 +45,16 @@ def by_section(items):
 
 
 def pack_markdown(
-    session, *, property_name, cost_usd, run_date=None, cover_art=COVER_ART
-):
+    session: Session,
+    *,
+    property_name: str,
+    cost_usd: float,
+    run_date: date | None = None,
+    cover_art: str | Path = COVER_ART,
+) -> str:
+    if session.quote is None:
+        raise ValueError("the pack needs a finished session (no cleaning quote yet)")
+    quote = session.quote
     rules = session.rules
     lines = [
         "---",
@@ -81,29 +90,19 @@ def pack_markdown(
             continue
         lines += [f"### {STATUS_HEAD[status]}", ""]
         for i in items:
-            r = rules[i["rule_id"]]
-            lines.append(
-                f"- [{'x' if status == 'met' else ' '}] {md(i['text'])}{seen(i['frames'])}\\"
-            )
+            r = rules[i["rule_id"] or ""]
+            lines.append(f"- [{'x' if status == 'met' else ' '}] {md(i['text'])}{seen(i['frames'])}\\")
             lines.append(
                 f"  Rule: {md(r['requirement'])}. “{md(r['quote'])}” ({md(r['source'])} {md(r.get('section', ''))})"
             )
         lines.append("")
     lines += ["## Escape plan", ""]
     for section, items in by_section(session.docs["escape"]).items():
-        lines += (
-            [f"### {md(section)}", ""]
-            + [f"- {md(i['text'])}{seen(i['frames'])}" for i in items]
-            + [""]
-        )
+        lines += [f"### {md(section)}", ""] + [f"- {md(i['text'])}{seen(i['frames'])}" for i in items] + [""]
     lines += ["## Listing pack", ""]
     for section, items in by_section(session.docs["listing"]).items():
-        lines += (
-            [f"### {md(section)}", ""]
-            + [f"- {md(i['text'])}{seen(i['frames'])}" for i in items]
-            + [""]
-        )
-    q = session.quote
+        lines += [f"### {md(section)}", ""] + [f"- {md(i['text'])}{seen(i['frames'])}" for i in items] + [""]
+    q = quote
     lines += [
         "## Cleaning quote",
         "",
@@ -128,9 +127,7 @@ def pack_markdown(
         "",
     ]
     if session.review:
-        lines += (
-            ["## For you to check", ""] + [f"- {md(t)}" for t in session.review] + [""]
-        )
+        lines += ["## For you to check", ""] + [f"- {md(t)}" for t in session.review] + [""]
     return "\n".join(lines)
 
 
@@ -138,25 +135,17 @@ class PdfError(RuntimeError):
     pass
 
 
-def build_pdf(session, out_dir, *, property_name, cost_usd):
+def build_pdf(session: Session, out_dir: str | Path, *, property_name: str, cost_usd: float) -> Path:
     """Write pack.md beside the run and print pack.pdf with the vendored kit (needs Node 22 and `just setup`)."""
     out = Path(out_dir)
     node = os.environ.get("NODE") or shutil.which("node")
     if not node:
-        raise PdfError(
-            "Node.js 22 or newer is needed for the PDF step: install it, then run `just setup`"
-        )
+        raise PdfError("Node.js 22 or newer is needed for the PDF step: install it, then run `just setup`")
     if not (PDF_KIT / "node_modules").is_dir():
-        raise PdfError(
-            "the PDF kit's packages are missing: run `just setup` (npm ci --prefix pdf)"
-        )
+        raise PdfError("the PDF kit's packages are missing: run `just setup` (npm ci --prefix pdf)")
     src, pdf = out / "pack.md", out / "pack.pdf"
     cover = os.path.relpath(COVER_ART, out)
-    src.write_text(
-        pack_markdown(
-            session, property_name=property_name, cost_usd=cost_usd, cover_art=cover
-        )
-    )
+    src.write_text(pack_markdown(session, property_name=property_name, cost_usd=cost_usd, cover_art=cover))
     run = subprocess.run(
         [
             node,

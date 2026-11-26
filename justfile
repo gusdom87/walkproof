@@ -1,10 +1,11 @@
 # Launch Agent. Needs Python 3.12 (via uv), ffmpeg, Node 22 and Chrome or Edge.
 set positional-arguments
 
-PY := "uv run --python 3.12 --no-project python"
+PY := "uv run python"
 
-# One-time setup: the PDF step's packages
+# One-time setup: Python environment (with lint and type-check tools) and the PDF step's packages
 setup:
+    uv sync
     npm ci --prefix pdf --no-audit --no-fund
 
 # Only without Chrome or Edge: the Chromium build the bundled Playwright expects
@@ -14,6 +15,13 @@ setup-browser:
 # Offline tests (fake server, no key, no spend)
 test:
     {{PY}} -m unittest discover -s tests -t . -v
+
+# Everything CI runs: lint, format check, type check, tests
+ci:
+    uv run ruff check ember launch tests
+    uv run ruff format --check ember launch tests
+    uv run pyright
+    {{PY}} -m unittest discover -s tests -t .
 
 # Spend ledger: just run spend | reconcile <meta-usd> "<note>" | external <usd> "<note>" | export
 run *args:
