@@ -8,6 +8,7 @@ it shows the page's layout and behaviour, not real footage.
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -70,7 +71,8 @@ def build() -> None:
         "EMBER_URL": f"http://127.0.0.1:{server.server_port}/v1/responses",
     }
     env.pop("EMBER_REPLAY", None)
-    OUT.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(OUT, ignore_errors=True)  # always a fresh build: run folders refuse mixed inputs
+    OUT.mkdir(parents=True)
     make_video(OUT / "walk.mp4")
     (OUT / "law.txt").write_text("Test City Code: excerpts\n" + fake_meta.LAW)
 
