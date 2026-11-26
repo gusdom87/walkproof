@@ -62,7 +62,7 @@ class RunPage(unittest.TestCase):
             html = page.run_page(Path(d), record(), MANIFEST, RULES)
         for want in (
             "$0.0123",
-            "Muse Ember cost, this property",
+            "Muse Ember cost of this pack",
             "frames from 1:15 of video",
             "$0.0073",
             "Agent",

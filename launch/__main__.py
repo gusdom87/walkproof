@@ -126,7 +126,7 @@ def run_walk(
     out.mkdir(parents=True, exist_ok=True)
     if video is None and not (out / "manifest.json").is_file():
         raise FileNotFoundError(f"no video given and no frames in {out}")
-    before, first_entry = client.spent(), client.ledger_size()
+    first_entry = client.ledger_size()
     manifest: Manifest = cached(out / "manifest.json", lambda: frames.sample(cast(Path, video), out))
     say(
         f"frames: {len(manifest['frames'])} kept from {manifest['duration']:.0f} s of video, "
@@ -140,8 +140,12 @@ def run_walk(
     session = agent.Session(survey["observations"], rules, [f["t"] for f in manifest["frames"]])
     say(f"agent: {len(rules)} rule cards; every tool call is checked")
     agent.run(session, log=say)
-    cost = client.spent() - before if cost_usd is None else cost_usd
-    steps = client.costs_by_step(client._read()[first_entry:]) if cost_usd is None else dict(step_costs or {})
+    if cost_usd is None:
+        steps, spent_all, latest = _account(out, client.costs_by_step(client._read()[first_entry:]))
+        cost = sum(steps.values())
+    else:  # replay: the recorded run's figures
+        steps, cost = dict(step_costs or {}), cost_usd
+        spent_all = latest = cost
     record: dict[str, Any] = {
         "property": property_name,
         "docs": session.docs,
@@ -151,6 +155,8 @@ def run_walk(
         "finished": session.done,
         "cost_usd": round(cost, 6),
         "step_costs": steps,
+        "spent_all_runs_usd": round(spent_all, 6),
+        "latest_run_usd": round(latest, 6),
         "frames": len(manifest["frames"]),
         "duration": manifest["duration"],
         "observations": len(survey["observations"]),
@@ -167,6 +173,20 @@ def run_walk(
         f"{session.refusals} refusals fixed, cost ${cost:.4f} -> {pdf} and {out / 'index.html'}"
     )
     return pdf
+
+
+def _account(out: Path, this_run: dict[str, float]) -> tuple[dict[str, float], float, float]:
+    """Per-step cost of the artifacts the pack is built from, all spend on this property, and this run's spend.
+
+    A step cached from an earlier run keeps that run's cost; a step run now takes this run's cost.
+    """
+    path = out / "costs.json"
+    book = json.loads(path.read_text()) if path.is_file() else {"steps": {}, "spent_all_runs_usd": 0.0}
+    book["steps"].update(this_run)
+    latest = sum(this_run.values())
+    book["spent_all_runs_usd"] = round(float(book["spent_all_runs_usd"]) + latest, 6)
+    path.write_text(json.dumps(book, indent=2))
+    return {k: float(v) for k, v in book["steps"].items()}, float(book["spent_all_runs_usd"]), latest
 
 
 def cmd_walk(a: argparse.Namespace) -> None:

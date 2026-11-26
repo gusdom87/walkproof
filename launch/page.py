@@ -131,13 +131,16 @@ def run_page(run: Path, record: Json, manifest: Manifest, rules: dict[str, Json]
         else f'<img id="still" src="{esc(first["file"]) if first else ""}" alt="walk-through frame">'
     )
     stats: list[tuple[str, str, str]] = [
-        (f"${cost:.4f}", "Muse Ember cost, this property", "money"),
+        (f"${cost:.4f}", "Muse Ember cost of this pack", "money"),
         (f"{record.get('frames', len(manifest['frames']))}", f"frames from {clock(manifest['duration'])} of video", ""),
         (str(record.get("observations", "")), "things seen", ""),
         (str(sum(len(v) for v in docs.values())), "checked lines", ""),
         (str(record.get("refusals", 0)), "claims refused, then fixed", ""),
     ]
     stats += [(f"${float(v):.4f}", str(STEP_NAMES.get(str(k), k)), "") for k, v in steps.items()]
+    spent_all = float(record.get("spent_all_runs_usd", cost))
+    if spent_all > cost + 1e-9:
+        stats.append((f"${spent_all:.4f}", "spent on this property across all runs", ""))
     permit = "".join(
         f'<h3><span class="tag {STATUS[st][1]}">{esc(STATUS[st][0])}</span></h3>'
         + "".join(

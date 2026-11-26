@@ -158,7 +158,7 @@ class EndToEnd(unittest.TestCase):
 
     def test_demo_page_written_with_steps_and_video(self):
         index = (self.d / "run" / "index.html").read_text()
-        self.assertIn("Muse Ember cost, this property", index)
+        self.assertIn("Muse Ember cost of this pack", index)
         for step in ("Narration", "Frame survey", "Agent"):
             self.assertIn(step, index)
         self.assertTrue((self.d / "run" / "walk.mp4").exists())
@@ -243,6 +243,7 @@ class EndToEnd(unittest.TestCase):
         self.assertNotIn("fake", (self.d / "ledger.jsonl").read_text().replace('"fake"', ""))
 
     def test_rerun_pays_nothing_for_cached_steps(self):
+        first = json.loads((self.d / "run" / "docs.json").read_text())
         before = len((self.d / "ledger.jsonl").read_text().splitlines())
         again = self.launch(
             "walk",
@@ -261,3 +262,10 @@ class EndToEnd(unittest.TestCase):
             if json.loads(x)["event"] == "reserve"
         ]
         self.assertTrue(all(p.startswith("agent:") for p in new), new)  # no transcribe or survey again
+        second = json.loads((self.d / "run" / "docs.json").read_text())
+        self.assertAlmostEqual(second["cost_usd"], first["cost_usd"], places=6)  # the pack's cost stays attributable
+        self.assertEqual(set(second["step_costs"]), {"transcribe", "survey", "agent"})
+        self.assertAlmostEqual(second["latest_run_usd"], second["step_costs"]["agent"], places=6)
+        self.assertAlmostEqual(
+            second["spent_all_runs_usd"], first["spent_all_runs_usd"] + second["latest_run_usd"], places=6
+        )
