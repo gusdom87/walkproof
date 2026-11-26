@@ -156,6 +156,39 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(set(record["step_costs"]), {"transcribe", "survey", "agent"})
         self.assertAlmostEqual(sum(record["step_costs"].values()), record["cost_usd"], places=6)
 
+    def test_sample_refuses_a_recording_that_does_not_replay(self):
+        lines = (self.d / "recording.jsonl").read_text().splitlines()
+        cut = self.d / "cut.jsonl"
+        kept = [x for x in lines if json.loads(x)["purpose"] != "agent:step1"]  # lose every copy of one agent turn
+        self.assertLess(len(kept), len(lines))
+        cut.write_text("\n".join(kept) + "\n")
+        run = self.launch(
+            "sample",
+            str(self.d / "run"),
+            "--rules",
+            str(self.d / "rules.json"),
+            "--recording",
+            str(cut),
+            "--out",
+            str(self.d / "bad-sample"),
+        )
+        self.assertEqual(run.returncode, 4, run.stderr)
+        self.assertIn("the recording does not replay", run.stderr)
+
+    def test_sample_says_it_replays(self):
+        run = self.launch(
+            "sample",
+            str(self.d / "run"),
+            "--rules",
+            str(self.d / "rules.json"),
+            "--recording",
+            str(self.d / "recording.jsonl"),
+            "--out",
+            str(self.d / "good-sample"),
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("it replays end to end", run.stdout)
+
     def test_trace_records_every_call_and_cost(self):
         lines = [json.loads(x) for x in (self.d / "ledger.jsonl").read_text().splitlines()]
         reserves = [x for x in lines if x["event"] == "reserve"]

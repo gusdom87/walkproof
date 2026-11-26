@@ -27,6 +27,10 @@ ci:
 demo:
     {{PY}} -m launch demo
 
+# A live walk for one unit, always recorded for replay: just walk video.mp4 unit-2 "Unit 2"
+walk video name property:
+    EMBER_RECORD=private/recordings/{{name}}.jsonl {{PY}} -m launch walk "$1" --rules rules/lockport.json --property "$3" --out runs/{{name}}
+
 # Spend ledger: just run spend | reconcile <meta-usd> "<note>" | external <usd> "<note>" | export
 run *args:
     {{PY}} -m ember "$@"

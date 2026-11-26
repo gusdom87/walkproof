@@ -13,11 +13,12 @@ import json
 import os
 import shutil
 import sys
+import tempfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
-from ember import client
+from ember import client, export
 from launch import agent, frames, page, render, stages
 from launch.models import Manifest, RuleCard, Survey, TranscriptLine
 
@@ -165,7 +166,41 @@ def cmd_sample(a: argparse.Namespace) -> None:
     shutil.copy2(_need(a.recording, "recording"), dest / "recording.jsonl")
     meta = {"property": record["property"], "cost_usd": record["cost_usd"], "step_costs": record.get("step_costs", {})}
     (dest / "sample.json").write_text(json.dumps(meta, indent=2))
-    print(f"sample written to {dest} (review the recording before publishing)")
+    with tempfile.TemporaryDirectory() as check:  # prove the recording replays end to end
+        replay_args = argparse.Namespace(sample=str(dest), out=str(Path(check) / "run"))
+        try:
+            cmd_demo(replay_args)
+        except client.EmberError as e:
+            raise client.EmberError(
+                f"the recording does not replay ({e}); re-run live from scratch with EMBER_RECORD"
+            ) from e
+        finally:
+            os.environ.pop("EMBER_REPLAY", None)
+            client._replays.clear()
+    flags = _recording_flags(dest / "recording.jsonl")
+    print(
+        f"sample written to {dest}; it replays end to end. {len(flags)} items to check before publishing"
+        + (":" if flags else ".")
+    )
+    for f in flags:
+        print(f"  [{f['kind']}] {f['match']!r}: ...{f['context']}...")
+
+
+def _recording_flags(path: Path) -> list[dict[str, str]]:
+    """Emails, phone numbers and possible codes in the recorded answers (rule-card answers quote law: skipped)."""
+    found: dict[tuple[str, str], dict[str, str]] = {}
+    for line in path.read_text().splitlines():
+        entry = json.loads(line)
+        if str(entry.get("purpose", "")).startswith("rules:"):
+            continue
+        for text in export._strings(entry.get("response", {}).get("output", [])):
+            for kind, rx in export.FLAGS.items():
+                for m in rx.finditer(text):
+                    found.setdefault(
+                        (kind, m.group()),
+                        {"kind": kind, "match": m.group(), "context": text[max(0, m.start() - 40) : m.end() + 40]},
+                    )
+    return list(found.values())
 
 
 def cmd_portfolio(a: argparse.Namespace) -> None:
