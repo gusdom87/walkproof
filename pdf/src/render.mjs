@@ -14,7 +14,7 @@ const STYLE = fs.readFileSync(path.join(KIT, 'templates', 'style.css'), 'utf8');
 
 export const KINDS = { proposal: 'Proposal', guide: 'Handover Guide', cheatsheet: 'AI Cheat Sheet' };
 const REQUIRED = ['kind', 'client', 'property', 'date', 'prepared_by', 'status'];
-const OPTIONAL = ['title', 'subtitle', 'cover_art', 'cover_art_focus', 'cover_text'];
+const OPTIONAL = ['title', 'subtitle', 'label', 'cover_art', 'cover_art_focus', 'cover_text'];
 const FOCUS = { top: 'center top', center: 'center center', bottom: 'center bottom' };
 const CALLOUTS = { 'key-finding': 'Key finding', risk: 'Risk', why: 'Why we did this', notice: 'Notice' };
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
@@ -465,7 +465,7 @@ function cover(meta, brand) {
   <img class="cover-image" src="${src}" alt="" data-src="${esc(meta.coverArtFile)}" style="object-position:${focus}">
   ${top ? '' : `<div class="cover-top">${brandRow}</div>`}
   <div class="cover-panel">
-    ${top ? `<div class="cover-head"><div class="cover-kind">${KINDS[meta.kind]}</div>${brandRow}</div>` : `<div class="cover-kind">${KINDS[meta.kind]}</div>`}
+    ${top ? `<div class="cover-head"><div class="cover-kind">${esc(meta.label ?? KINDS[meta.kind])}</div>${brandRow}</div>` : `<div class="cover-kind">${esc(meta.label ?? KINDS[meta.kind])}</div>`}
     <h1 class="cover-title">${esc(meta.title)}</h1>
     ${meta.subtitle ? `<p class="cover-subtitle">${esc(meta.subtitle)}</p>` : ''}
     <dl class="cover-meta">${metaRows}</dl>
@@ -476,7 +476,7 @@ function cover(meta, brand) {
   <div class="cover-band">
     <div class="cover-brand">${logo}${nameSpan}</div>
     <div class="cover-heading">
-      <div class="cover-kind">${KINDS[meta.kind]}</div>
+      <div class="cover-kind">${esc(meta.label ?? KINDS[meta.kind])}</div>
       <h1 class="cover-title">${esc(meta.title)}</h1>
       ${meta.subtitle ? `<p class="cover-subtitle">${esc(meta.subtitle)}</p>` : ''}
     </div>

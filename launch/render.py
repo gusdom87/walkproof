@@ -51,6 +51,7 @@ def pack_markdown(
         "---",
         "kind: guide",
         "title: Launch Pack",
+        "label: Muse Ember Launch Agent",
         "subtitle: Permit checklist, escape plan, listing pack and cleaning quote",
         "client: Comfi Stays",
         f"property: {json.dumps(str(property_name))}",  # a quoted YAML string: colons, quotes and # are safe

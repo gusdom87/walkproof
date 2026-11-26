@@ -89,6 +89,7 @@ class EndToEnd(unittest.TestCase):
         text = " ".join(text.split())
         for want in (
             PROPERTY,
+            "MUSE EMBER LAUNCH AGENT",
             "Permit and safety checklist",
             "Not seen on the walk",
             "Met: seen on the walk",
@@ -100,6 +101,7 @@ class EndToEnd(unittest.TestCase):
             "installed in each sleeping room",
         ):
             self.assertIn(want, text)
+        self.assertNotIn("HANDOVER GUIDE", text)
         self.assertNotIn(
             "Dishwasher.", text.replace("Dishwasher mentioned", "")
         )  # the refused claim never lands
