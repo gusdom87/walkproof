@@ -24,6 +24,24 @@ MAX_STEPS = 40
 TIME_SLACK = 0.6  # seconds between a cited time and a sampled frame
 MAX_TEXT = 300
 
+# A "met" requirement must cite a frame where the kind of thing it requires was observed. First match wins:
+# carbon monoxide comes before smoke because the CO law mentions combined smoke detectors.
+RULE_EVIDENCE: tuple[tuple[tuple[str, ...], frozenset[str]], ...] = (
+    (("carbon monoxide", "co alarm", "co detector"), frozenset({"co_detector"})),
+    (("smoke",), frozenset({"smoke_detector"})),
+    (("extinguisher",), frozenset({"extinguisher"})),
+    (("exit", "egress", "escape"), frozenset({"exit", "stairs"})),
+    (("sleeping room", "bedroom", "occupan"), frozenset({"bedroom", "bed"})),
+)
+ESCAPE_KINDS = frozenset({"exit", "stairs", "extinguisher", "smoke_detector", "co_detector", "first_aid"})
+
+
+def needed_kinds(rule: RuleCard) -> frozenset[str]:
+    """Observation kinds that can prove a rule is met; empty when a walk cannot show it (taxes, filings)."""
+    text = f"{rule['topic']} {rule['requirement']}".lower()
+    return next((kinds for words, kinds in RULE_EVIDENCE if any(w in text for w in words)), frozenset())
+
+
 # Clean-quote assumptions (minutes); printed on the quote so the host can adjust them.
 CLEAN_MINUTES = {"base": 30, "bedroom": 20, "bathroom": 25, "kitchen": 25, "bed": 5}
 
@@ -61,7 +79,8 @@ TOOLS: list[Json] = [
     _tool(
         "add_item",
         "Add one line to a document. Every line needs evidence: frames (times t of observations that show it). "
-        "A permit line needs rule_id and status: met (frames show it), to_do (rule needs something the walk "
+        "A permit line needs rule_id and status: met (frames where the required item itself was observed, "
+        "e.g. a smoke alarm for a smoke-alarm rule), to_do (rule needs something the walk "
         "shows is missing or wrong), not_seen (the walk does not show it either way; no frames needed) or "
         "paperwork (a filing, fee, tax or registration a walk cannot show; no frames needed).",
         {
@@ -98,7 +117,9 @@ or about how inspectors work. Put filings, fees, taxes and registrations under s
 2. escape: per room, the exits, then where the extinguisher and alarms are.
 3. listing: amenities and room-by-room facts guests care about, plus a short photo shot list.
 4. clean_quote: the counts of bedrooms, beds, bathrooms and kitchens.
-Only state what an observation shows, and cite its frame times. If a tool refuses a line, fix it or send it to review.
+Only state what an observation shows, and cite its frame times. A met requirement must cite a frame where that very \
+item was observed; escape lines must cite exits, stairs, extinguishers or alarms.
+If a tool refuses a line, fix it or send it to review.
 Never invent rules, quotes, measurements or prices. Call finish when done."""
 
 
@@ -198,6 +219,21 @@ class Session:
         needs_frames = doc != "permit" or status in ("met", "to_do")
         if needs_frames and not cited:
             return "this line needs at least one frame that shows it", []
+        shown = {o["kind"] for o in self.obs if any(abs(o["t"] - f) <= TIME_SLACK for f in cited)}
+        if doc == "permit" and status == "met":
+            kinds = needed_kinds(self.rules[rule_id or ""])
+            if not kinds:
+                return f"rule {rule_id} is not something a walk can show; use status paperwork or not_seen", []
+            if not kinds & shown:
+                return (
+                    f"the cited frames show no {sorted(kinds)} (they show {sorted(shown)}); "
+                    "cite a frame where it was observed, or use not_seen"
+                ), []
+        if doc == "escape" and not ESCAPE_KINDS & shown:
+            return (
+                f"escape lines need a frame showing one of {sorted(ESCAPE_KINDS)} (cited frames show {sorted(shown)})",
+                [],
+            )
         if any(i["text"].lower() == text.lower() for i in self.docs[doc]):
             return "already added", []
         return None, cited

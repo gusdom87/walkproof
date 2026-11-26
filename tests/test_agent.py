@@ -218,3 +218,69 @@ class DescribeCall(unittest.TestCase):
         self.assertEqual(
             describe_call("find_rules", {"topic": "smoke"}, {"rules": [1, 2]}), "find_rules(topic='smoke') -> 2 found"
         )
+
+
+class EvidenceRelevance(unittest.TestCase):
+    """A claim must cite a frame showing the thing it claims, not just any frame where something was seen."""
+
+    def setUp(self):
+        survey = [
+            {"t": 3.0, "room": "Kitchen", "kind": "appliance", "label": "refrigerator"},
+            {"t": 6.0, "room": "Hall", "kind": "smoke_detector", "label": "ceiling smoke alarm"},
+            {"t": 9.0, "room": "Hall", "kind": "co_detector", "label": "CO alarm"},
+            {"t": 12.0, "room": "Bedroom", "kind": "bed", "label": "queen bed"},
+            {"t": 15.0, "room": "Bedroom", "kind": "exit", "label": "egress window"},
+        ]
+        rules = [
+            {
+                "id": "S",
+                "topic": "smoke",
+                "requirement": "Smoke alarm within 15 feet of sleeping rooms",
+                "quote": "q",
+                "source": "x",
+                "section": "1",
+            },
+            {
+                "id": "C",
+                "topic": "carbon monoxide",
+                "requirement": "CO alarm; may be combined with smoke detectors",
+                "quote": "q",
+                "source": "x",
+                "section": "2",
+            },
+            {
+                "id": "T",
+                "topic": "hotel tax",
+                "requirement": "File monthly tax returns",
+                "quote": "q",
+                "source": "x",
+                "section": "3",
+            },
+        ]
+        self.s = Session(survey, rules, [3.0, 6.0, 9.0, 12.0, 15.0])
+
+    def test_unrelated_frame_cannot_prove_a_smoke_alarm(self):
+        r = self.s.add_item("permit", "Smoke", "Smoke alarms installed and working.", [3.0], rule_id="S", status="met")
+        self.assertFalse(r["ok"])
+        self.assertIn("show no ['smoke_detector']", r["error"])
+        self.assertTrue(
+            self.s.add_item("permit", "Smoke", "Smoke alarm in the hall.", [6.0], rule_id="S", status="met")["ok"]
+        )
+
+    def test_co_rule_needs_a_co_alarm_not_a_smoke_alarm(self):
+        self.assertFalse(self.s.add_item("permit", "CO", "CO alarm present.", [6.0], rule_id="C", status="met")["ok"])
+        self.assertTrue(
+            self.s.add_item("permit", "CO", "CO alarm in the hall.", [9.0], rule_id="C", status="met")["ok"]
+        )
+
+    def test_paperwork_rule_can_never_be_met_by_a_frame(self):
+        r = self.s.add_item("permit", "Tax", "Tax returns filed.", [6.0], rule_id="T", status="met")
+        self.assertFalse(r["ok"])
+        self.assertIn("not something a walk can show", r["error"])
+        self.assertTrue(
+            self.s.add_item("permit", "Tax", "File monthly returns.", [], rule_id="T", status="paperwork")["ok"]
+        )
+
+    def test_escape_lines_need_an_exit_or_safety_item(self):
+        self.assertFalse(self.s.add_item("escape", "Bedroom", "Bed by the door.", [12.0])["ok"])
+        self.assertTrue(self.s.add_item("escape", "Bedroom", "Egress window.", [15.0])["ok"])
