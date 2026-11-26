@@ -1,38 +1,99 @@
 # Launch Agent
 
-One walk-through of a rental, filmed on Ray-Ban Meta glasses, goes in. Muse Ember reads the narration, looks at the frames, reads the city's rules and, working as an agent, fills four documents: a permit and safety checklist, an escape plan, a listing pack and a cleaning quote. Every line cites the moment in the video that shows it, and every requirement quotes the rule it comes from. Code checks both before a line is accepted.
+**One walk-through of a rental, filmed on Ray-Ban Meta glasses, becomes four launch documents for a few cents, with proof for every line.**
 
-Entry for the Muse Ember Hackathon (Meta with Cerebral Valley). Nothing private (door codes, guest data, API keys) goes in this repo.
+The host walks the home and talks. Muse Ember reads the narration, looks at the frames, reads the city's rules and, working as an agent, fills:
 
-## 1. Prerequisites
-- Python 3.12, run through [uv](https://docs.astral.sh/uv/)
-- [just](https://just.systems/), ffmpeg, Node.js 22 or newer
-- Google Chrome or Microsoft Edge (prints the PDF). Without either, run `just setup-browser` after setup: it downloads the Chromium build that the bundled Playwright expects.
-- Optional: poppler's `pdftotext`, for one test that reads the PDF back.
+1. **Permit and safety checklist**: every requirement from the city code and state law that applies to the home, marked *met*, *to do before inspection*, *not seen* or *paperwork*, each with the rule quoted word for word.
+2. **Escape plan**: exits, extinguishers and alarms, room by room.
+3. **Listing pack**: amenities and room-by-room facts, with a photo shot list.
+4. **Cleaning quote**: beds, baths and kitchens counted, with time per turnover.
 
-## 2. Setup
+Every line cites the moments in the video that show it. Code refuses any line that cites a frame where nothing was observed, a rule that does not exist, or counts that do not match what was seen; Muse Ember then fixes the line or sends it to the host's review list. The output is a branded PDF with evidence grids and a demo page where every cited time jumps to that moment in the walk-through.
+
+Entry for the Muse Ember Hackathon (Meta with Cerebral Valley). Demo city: Lockport, Illinois.
+
+## Quick start
+
+**Prerequisites:** Python 3.12 via [uv](https://docs.astral.sh/uv/), [just](https://just.systems/), ffmpeg, Node.js 22 or newer, and Google Chrome or Microsoft Edge (prints the PDF; without either, run `just setup-browser` after setup). Optional: poppler's `pdftotext` for one test.
+
 ```
-just setup            # Python environment (uv sync) and the PDF step's packages (npm ci in pdf/)
-just setup-browser    # only without Chrome or Edge: the matching Chromium
-```
-
-## 3. Test
-```
-just test     # offline: unit tests plus an end-to-end run against a fake Meta server that builds a real PDF
+just setup    # Python environment (uv sync) and the PDF step's packages (npm ci in pdf/)
+just demo     # replay a recorded run end to end: no API key, no network, no spend
+just test     # offline tests, including an end-to-end run against a fake Meta server that prints a real PDF
 just ci       # what CI runs: lint, format check, type check (pyright), tests
 ```
 
-## 4. Run
-Live runs call Muse Ember and need `MODEL_API_KEY` and a reconciled spend ledger (see Cost and trace).
+`just demo` writes `runs/demo/pack.pdf` and `runs/demo/index.html` (open it in a browser). It replays the recorded Muse Ember answers through the same pipeline a live run uses; a request that was not recorded fails rather than being guessed.
+
+## Live run
+
+Live runs call Muse Ember and need `MODEL_API_KEY` and a reconciled spend ledger (see [Cost and safety](#cost-and-safety)).
+
 ```
 just run-launch rules rules/sources/lockport-code.txt rules/sources/illinois-alarms.txt --out rules/lockport.json
-just run-launch walk <walk.mp4> --rules rules/lockport.json --property "<unit>" --out runs/<unit>
+just run-launch walk walk.mp4 --rules rules/lockport.json --property "Unit 2" --out runs/unit-2
+just run-launch portfolio runs/unit-* --out runs/index.html     # several properties: average cost per property
 ```
-`walk` samples the video (`launch/frames.py`), has Ember transcribe the narration and survey the frames (`launch/stages.py`), then runs the agent (`launch/agent.py`), where Ember fills the documents only through tools that check every claim against an observed frame or a real rule card. It renders one branded PDF (`launch/render.py`, kit in `pdf/`). Each step is cached in the run folder, so a re-run pays only for the agent.
+
+Each step is cached in the run folder, so a re-run pays only for what changed. With `EMBER_RECORD=<file>` set, a live run also records its answers; `just run-launch sample <run> --rules ... --recording ... --out samples/<name>` packages it for replay.
+
+## How it works
+
+```mermaid
+flowchart LR
+    V["Ray-Ban walk-through<br/>video + narration"] --> F["frames.py (ffmpeg)<br/>a frame every 2 s,<br/>still stretches dropped,<br/>audio in 60 s chunks"]
+    F --> T["Muse Ember<br/>transcribe narration"]
+    F --> S["Muse Ember<br/>survey frames"]
+    T --> S
+    L["City code and<br/>state law text"] --> R["Muse Ember<br/>rule cards"]
+    R --> CR{"quote and section<br/>word for word<br/>in the law?"}
+    S --> CS{"cited frame<br/>was in the batch?"}
+    CR --> A["Muse Ember agent<br/>tool calls"]
+    CS --> A
+    A <--> K{"code checks each call:<br/>frame observed?<br/>real rule card?<br/>counts match?"}
+    K --> P["Branded PDF<br/>with evidence grids"]
+    K --> D["Demo page<br/>cost per step"]
+```
+
+- **Plain code first.** ffmpeg keeps at most one frame every 2 seconds and drops frames that barely change, so Muse Ember only reads what matters. Images go in at 768 px.
+- **Schema-bound reading.** Narration, frame survey and rule extraction use structured output (JSON schema). Code then drops anything unproven: transcript lines outside the clip, observations citing a frame the model was not shown, rule cards whose quote or section number is not in the source text.
+- **Agent with checked tools.** The agent works through `find_observations`, `find_rules`, `add_item`, `clean_quote`, `send_to_review` and `finish` (Responses API tool calling, turns chained with `previous_response_id`). Each call is validated; refusals go back with the reason so the agent can fix the line.
+- **Output.** `launch/render.py` writes the pack in Markdown for the PDF kit in `pdf/` (brand, fonts and print stylesheet), which prints it with the local Chrome. `launch/page.py` writes the demo page.
+
+### How it uses Muse Ember
+
+| Capability | Where |
+|---|---|
+| Audio input (narration transcript, timestamped) | `launch/stages.py` `transcribe` |
+| Image input, 10 frames per request | `launch/stages.py` `survey` |
+| Long-document extraction with structured output | `launch/stages.py` `rule_cards` |
+| Tool calling over many turns | `launch/agent.py` |
+| Token counting before every call | `ember/client.py` `count_tokens` |
+
+All calls use `muse-ember-1.0` with reasoning effort `low` and a `max_output_tokens` cap. No other AI model is used at runtime.
+
+## Cost and safety
+
+- **Spend guard** (`ember/client.py`): before each call, Meta's token-count endpoint measures the exact request (media, tools and history included). The client reserves 110% of that count plus the full output cap at the right pricing tier, and refuses if the ledger total would pass `EMBER_CAP_USD` (at most $8.00). A failed count refuses the call. A response without usage keeps its full reservation.
+- **Retries:** rate limits, server errors and timeouts are retried up to three times with backoff (or the server's Retry-After). Each try is reserved on its own, and a try with an unknown outcome stays counted at its worst case.
+- **Reconciliation:** live calls need the ledger to have been checked against Meta's usage page within the last 72 hours: `just run spend`, then `just run reconcile <meta-usd> "<what the page showed>"`. Spend on the same account made elsewhere is added with `just run external <usd> "<note>"`.
+- **Trace:** every call is written to a private ledger (`private/ledger.jsonl`, never committed; images and audio appear as hash and size, the key never). `just run export` builds the prompt and token trace for review: each call's prompt, model, output, usage and cost, with totals. Strings listed in `private/redact.txt` become `[redacted]`, and emails, phone numbers and possible codes are flagged.
+
+## Project layout
+
+```
+ember/     Muse Ember client: token-count preflight, spend guard, retries, record and replay, trace export
+launch/    the pipeline: frames, reading steps, agent, PDF, demo page, command line
+pdf/       PDF kit: Markdown to branded PDF via local Chrome (brand, OFL fonts, stylesheet)
+rules/     law text (Lockport, Illinois) and the checked rule cards made from it
+tests/     offline tests and a fake Meta server
+```
 
 Exit codes: 0 done; 2 input or video problem; 3 spend guard refused; 4 Muse Ember failed after retries; 5 PDF step failed; 6 the agent stopped before finishing. Messages start with `launch-agent:` and say what to fix.
 
-## Cost and trace
-`ember/client.py` sends every Muse Ember call, with reasoning effort `low` and a `max_output_tokens` cap. Before each call it has Meta count the request's input tokens, reserves the worst case and refuses if the total would pass `EMBER_CAP_USD` (at most $8.00). Rate limits, server errors and timeouts are retried up to three times with backoff, each try reserved on its own. Live calls also need a reconciliation less than 72 hours old: compare Meta's usage page with `just run spend`, then record it with `just run reconcile <meta-usd> "<what the page showed>"`. Every call is written to a private ledger (`private/ledger.jsonl`, never committed); images and audio appear there as hash and size, never as bytes, and the key never appears. `just run external <usd> "<note>"` records spend on the same Meta account made outside this client.
+## Limits
 
-`just run export` builds the prompt and token trace from the private ledger into `private/trace-export.json` for review: every call's prompt (media as hash and size), model, output, usage and cost, with totals. Strings listed in `private/redact.txt` become `[redacted]`, and emails, phone numbers and possible codes are listed to check before the reviewed trace is published.
+- The checklist covers only the rules loaded into `rules/`. Lockport's rental inspection form is not public, so its items are not included. Whether Lockport's rental registry (chapter 151) applies to short-term rentals is not settled by the code text and should be confirmed with the city.
+- It reports what the walk-through shows. Anything not filmed is marked *not seen*, and nothing is measured (door widths, distances).
+- The documents are drafts for the host to review, not legal advice.
