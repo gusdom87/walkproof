@@ -206,9 +206,9 @@ def run_page(run: Path, record: Json, manifest: Manifest, rules: dict[str, Json]
     back_link = f'<a href="{esc(back)}">All properties</a>' if back else ""
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Launch Pack: {esc(record["property"])}</title><style>{CSS}</style></head><body>
-<header><h1>Launch Pack</h1><span class="sub">{esc(record["property"])} &middot; one Ray-Ban Meta walk-through, \
-Muse Ember as the agent</span>{back_link}</header>
+<title>WalkProof: {esc(record["property"])}</title><style>{CSS}</style></head><body>
+<header><h1>WalkProof</h1><span class="sub">Launch pack for {esc(record["property"])} &middot; one Ray-Ban Meta \
+walk-through, Muse Ember as the agent</span>{back_link}</header>
 <main class="layout"><div class="stats">{"".join(stats)}</div>
 <div class="viewer">{viewer}<div class="time" id="time" aria-live="polite">Click any time to see that moment</div></div>
 <div class="docs">
@@ -238,9 +238,9 @@ def portfolio_page(records: list[tuple[str, Json]]) -> str:
         )
     average = total / len(records) if records else 0.0
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Launch Agent: portfolio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>WalkProof: portfolio</title>
 <style>{CSS}</style></head><body>
-<header><h1>Launch Agent</h1><span class="sub">{len(records)} properties, one walk-through each</span></header>
+<header><h1>WalkProof</h1><span class="sub">{len(records)} properties, one walk-through each</span></header>
 <main class="layout single"><div class="stats">
 {_stat(f"${average:.4f}", "average Muse Ember cost per property", "money wide")}
 {_stat(f"${average * 1000:.2f}", "projected for 1,000 properties", "money")}

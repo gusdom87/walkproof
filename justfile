@@ -1,4 +1,4 @@
-# Launch Agent. Needs Python 3.12 (via uv), ffmpeg, Node 22 and Chrome or Edge.
+# WalkProof. Needs Python 3.12 (via uv), ffmpeg, Node 22 and Chrome or Edge.
 set positional-arguments
 
 PY := "uv run python"
@@ -43,6 +43,6 @@ serve dir="runs":
 run *args:
     {{PY}} -m ember "$@"
 
-# Pipeline: just run-launch walk walk.mp4 --rules rules/lockport.json --property "Unit 2: Upstairs" --out runs/unit-2
-run-launch *args:
+# Pipeline: just walkproof walk walk.mp4 --rules rules/lockport.json --property "Unit 2: Upstairs" --out runs/unit-2
+walkproof *args:
     {{PY}} -m launch "$@"

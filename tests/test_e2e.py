@@ -101,7 +101,7 @@ class EndToEnd(unittest.TestCase):
         for want in (
             PROPERTY,
             "Checklist: frames cited",
-            "MUSE EMBER LAUNCH AGENT",
+            "WALKPROOF",
             "Permit and safety checklist",
             "Not seen on the walk",
             "Met: seen on the walk",

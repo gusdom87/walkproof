@@ -1,4 +1,4 @@
-"""The Launch Agent loop: Muse Ember calls tools; code checks every claim before it lands in a document.
+"""The WalkProof agent loop: Muse Ember calls tools; code checks every claim before it lands in a document.
 
 Inputs: the survey (observations Ember made from the frames, each tied to a frame time) and the
 city's rule cards (each with a quote checked word for word against the ordinance text).
@@ -109,7 +109,7 @@ TOOLS: list[Json] = [
     _tool("finish", "Call once every document is complete.", {}),
 ]
 
-INSTRUCTIONS = """You are the Launch Agent. A host walked a rental wearing camera glasses and talked.
+INSTRUCTIONS = """You are WalkProof. A host walked a rental wearing camera glasses and talked.
 From the observations and the city rules, fill four documents using the tools:
 1. permit: go through the city rules (search them with find_rules). Add one line per requirement that applies \
 to the host of this home, with its rule_id and status. Skip rules that are tenant duties, hotel front-desk rules \

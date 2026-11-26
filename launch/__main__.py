@@ -1,4 +1,4 @@
-"""Launch Agent command line.
+"""WalkProof command line.
 
 python -m launch rules <text-file>... --out rules/<city>.json
 python -m launch walk <video> --rules rules/<city>.json --property "<name>" --out runs/<name>
@@ -303,7 +303,9 @@ def cmd_portfolio(a: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(prog="launch-agent", description="Ray-Ban walk-through to a launch pack, on Muse Ember")
+    p = argparse.ArgumentParser(
+        prog="walkproof", description="WalkProof: a Ray-Ban walk-through becomes a launch pack, on Muse Ember"
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("rules", help="turn ordinance text files into checked rule cards")
     r.add_argument("text", nargs="+")
@@ -334,7 +336,7 @@ def main() -> None:
     except Exception as e:
         for kind, code, label in EXIT_CODES:
             if isinstance(e, kind):
-                print(f"launch-agent: {label}: {e}", file=sys.stderr)
+                print(f"walkproof: {label}: {e}", file=sys.stderr)
                 raise SystemExit(code) from None
         raise
 

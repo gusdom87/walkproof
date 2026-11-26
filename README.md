@@ -1,4 +1,4 @@
-# Launch Agent
+# WalkProof
 
 **One walk-through of a rental, filmed on Ray-Ban Meta glasses, becomes four launch documents for a few cents, with proof for every line.**
 
@@ -31,12 +31,12 @@ just ci       # what CI runs: lint, format check, type check (pyright), tests
 Live runs call Muse Ember and need `MODEL_API_KEY` and a reconciled spend ledger (see [Cost and safety](#cost-and-safety)).
 
 ```
-just run-launch rules rules/sources/lockport-code.txt rules/sources/illinois-alarms.txt --out rules/lockport.json
-just run-launch walk walk.mp4 --rules rules/lockport.json --property "Unit 2" --out runs/unit-2
-just run-launch portfolio runs/unit-* --out runs/index.html     # several properties: average cost per property
+just walkproof rules rules/sources/lockport-code.txt rules/sources/illinois-alarms.txt --out rules/lockport.json
+just walkproof walk walk.mp4 --rules rules/lockport.json --property "Unit 2" --out runs/unit-2
+just walkproof portfolio runs/unit-* --out runs/index.html     # several properties: average cost per property
 ```
 
-Each step is cached in the run folder, so a re-run pays only for what changed. With `EMBER_RECORD=<file>` set, a live run also records its answers; `just run-launch sample <run> --rules ... --recording ... --out samples/<name>` packages it for replay.
+Each step is cached in the run folder, so a re-run pays only for what changed. With `EMBER_RECORD=<file>` set, a live run also records its answers; `just walkproof sample <run> --rules ... --recording ... --out samples/<name>` packages it for replay.
 
 ## How it works
 
@@ -90,7 +90,7 @@ rules/     law text (Lockport, Illinois) and the checked rule cards made from it
 tests/     offline tests and a fake Meta server
 ```
 
-Exit codes: 0 done; 2 input or video problem; 3 spend guard refused; 4 Muse Ember failed after retries; 5 PDF step failed; 6 the agent stopped before finishing. Messages start with `launch-agent:` and say what to fix.
+Exit codes: 0 done; 2 input or video problem; 3 spend guard refused; 4 Muse Ember failed after retries; 5 PDF step failed; 6 the agent stopped before finishing. Messages start with `walkproof:` and say what to fix.
 
 ## Limits
 

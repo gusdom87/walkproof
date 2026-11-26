@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 class ExitCodes(unittest.TestCase):
     def run_main(self, argv, error):
         with (
-            mock.patch.object(sys, "argv", ["launch-agent", *argv]),
+            mock.patch.object(sys, "argv", ["walkproof", *argv]),
             mock.patch.object(cli, "cmd_walk", side_effect=error),
             redirect_stderr(io.StringIO()) as err,
             self.assertRaises(SystemExit) as stop,
@@ -40,7 +40,7 @@ class ExitCodes(unittest.TestCase):
         for error, code, message in cases:
             got, text = self.run_main(argv, error)
             self.assertEqual(got, code, message)
-            self.assertIn(f"launch-agent: {message}", text)
+            self.assertIn(f"walkproof: {message}", text)
 
     def test_unexpected_errors_still_raise(self):
         with self.assertRaises(KeyError):
@@ -73,7 +73,7 @@ class RealCommand(unittest.TestCase):
                 str(Path(d) / "run"),
             )
         self.assertEqual(run.returncode, 2)
-        self.assertIn("launch-agent: input: video not found", run.stderr)
+        self.assertIn("walkproof: input: video not found", run.stderr)
         self.assertNotIn("Traceback", run.stderr)
 
     def test_spend_guard_refusal_exits_3(self):
@@ -90,4 +90,4 @@ class RealCommand(unittest.TestCase):
                 EMBER_LEDGER=str(Path(d) / "l.jsonl"),
             )
         self.assertEqual(run.returncode, 3)
-        self.assertIn("launch-agent: spend guard: MODEL_API_KEY is not set", run.stderr)
+        self.assertIn("walkproof: spend guard: MODEL_API_KEY is not set", run.stderr)

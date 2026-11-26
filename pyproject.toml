@@ -1,5 +1,5 @@
 [project]
-name = "launch-agent"
+name = "walkproof"
 version = "0.1.0"
 description = "One Ray-Ban Meta walk-through to a permit checklist, escape plan, listing pack and cleaning quote, on Muse Ember"
 readme = "README.md"
@@ -7,7 +7,7 @@ requires-python = ">=3.12"
 dependencies = []  # standard library only at runtime
 
 [project.scripts]
-launch-agent = "launch.__main__:main"
+walkproof = "launch.__main__:main"
 
 [dependency-groups]
 dev = ["ruff>=0.8", "pyright>=1.1.390"]
