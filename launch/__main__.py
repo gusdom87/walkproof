@@ -9,6 +9,7 @@ Every step saves its result in the run folder and is skipped on a re-run, so not
 """
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -53,6 +54,36 @@ def _survey(out: Path, manifest: Manifest, transcript: list[TranscriptLine]) -> 
     return {"observations": observations, "dropped": dropped}
 
 
+class InputError(Exception):
+    """An input or run folder the pipeline must not use (checked before any paid call)."""
+
+
+def fingerprint(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def claim_run_folder(out: Path, source: str, property_name: str) -> None:
+    """A run folder belongs to one video (or sample) and one property; refuse to mix them."""
+    record = out / "run.json"
+    if record.is_file():
+        previous = json.loads(record.read_text())
+        if previous.get("source") != source:
+            raise InputError(f"{out} holds the run of a different video or sample; use a new --out or empty it")
+        if previous.get("property") != property_name:
+            raise InputError(
+                f"{out} holds the run for {previous.get('property')!r}; use a new --out for {property_name!r}"
+            )
+        return
+    if (out / "manifest.json").exists():
+        raise InputError(f"{out} holds frames with no record of their video; use a new --out or empty it")
+    out.mkdir(parents=True, exist_ok=True)
+    record.write_text(json.dumps({"source": source, "property": property_name}, indent=2))
+
+
 class AgentIncomplete(RuntimeError):
     """The agent ran out of steps before finishing the documents."""
 
@@ -63,6 +94,7 @@ EXIT_CODES: list[tuple[type[BaseException], int, str]] = [
     (render.PdfError, 5, "PDF"),
     (AgentIncomplete, 6, "agent"),
     (frames.FramesError, 2, "video"),
+    (InputError, 2, "input"),
     (FileNotFoundError, 2, "input"),
     (json.JSONDecodeError, 2, "input"),
 ]
@@ -139,6 +171,7 @@ def run_walk(
 
 def cmd_walk(a: argparse.Namespace) -> None:
     video, rules_file = _need(a.video, "video"), _need(a.rules, "rules file")
+    claim_run_folder(Path(a.out), f"video:{fingerprint(video)}", a.property)
     run_walk(Path(a.out), rules_file, a.property, video=video, quiet=a.quiet)
 
 
@@ -151,7 +184,7 @@ def cmd_demo(a: argparse.Namespace) -> None:
     for name in SAMPLE_FILES:
         _need(str(sample / name), "sample file")
     meta = json.loads((sample / "sample.json").read_text())
-    out.mkdir(parents=True, exist_ok=True)
+    claim_run_folder(out, f"sample:{fingerprint(sample / 'manifest.json')}", meta["property"])
     shutil.copy2(sample / "manifest.json", out / "manifest.json")
     for folder in ("frames", "audio"):
         if (sample / folder).is_dir():

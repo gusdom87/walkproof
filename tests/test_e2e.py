@@ -199,6 +199,37 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertIn("it replays end to end", run.stdout)
 
+    def test_run_folder_belongs_to_one_video_and_property(self):
+        run = self.d / "run"
+        manifest_before = (run / "manifest.json").read_text()
+        other = self.d / "other.mp4"
+        make_video(other, static=1, moving=3)
+        args = ["--rules", str(self.d / "rules.json"), "--out", str(run)]
+        different_video = self.launch("walk", str(other), "--property", PROPERTY, *args)
+        self.assertEqual(different_video.returncode, 2, different_video.stderr)
+        self.assertIn("holds the run of a different video", different_video.stderr)
+        renamed = self.launch("walk", str(self.d / "walk.mp4"), "--property", "Another Unit", *args)
+        self.assertEqual(renamed.returncode, 2, renamed.stderr)
+        self.assertIn("holds the run for", renamed.stderr)
+        self.assertEqual((run / "manifest.json").read_text(), manifest_before)  # nothing was touched
+
+    def test_folder_with_unrecorded_frames_is_refused(self):
+        stray = self.d / "stray"
+        stray.mkdir()
+        (stray / "manifest.json").write_text("{}")
+        run = self.launch(
+            "walk",
+            str(self.d / "walk.mp4"),
+            "--rules",
+            str(self.d / "rules.json"),
+            "--property",
+            "X",
+            "--out",
+            str(stray),
+        )
+        self.assertEqual(run.returncode, 2, run.stderr)
+        self.assertIn("no record of their video", run.stderr)
+
     def test_trace_records_every_call_and_cost(self):
         lines = [json.loads(x) for x in (self.d / "ledger.jsonl").read_text().splitlines()]
         reserves = [x for x in lines if x["event"] == "reserve"]
