@@ -1,0 +1,138 @@
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+from tests import fake_meta
+from tests.test_frames import make_video
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class EndToEnd(unittest.TestCase):
+    """The real command, client, spend guard, trace, checks and PDF; only Ember's answers are scripted."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.server = fake_meta.serve()
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        cls.tmp = tempfile.TemporaryDirectory()
+        d = Path(cls.tmp.name)
+        cls.env = {
+            **os.environ,
+            "MODEL_API_KEY": "fake",
+            "EMBER_LEDGER": str(d / "ledger.jsonl"),
+            "EMBER_URL": f"http://127.0.0.1:{cls.server.server_port}/v1/responses",
+        }
+        make_video(d / "walk.mp4")
+        (d / "law.txt").write_text("Test City Code: excerpts\n" + fake_meta.LAW)
+        cls.rules = cls.launch(
+            "rules",
+            str(d / "law.txt"),
+            "--out",
+            str(d / "rules.json"),
+        )
+        cls.walk = cls.launch(
+            "walk",
+            str(d / "walk.mp4"),
+            "--rules",
+            str(d / "rules.json"),
+            "--property",
+            "Test Unit",
+            "--out",
+            str(d / "run"),
+        )
+        cls.d = d
+
+    @classmethod
+    def launch(cls, *args):
+        return subprocess.run(
+            [sys.executable, "-m", "launch", *args],
+            check=False,
+            cwd=ROOT,
+            env=cls.env,
+            capture_output=True,
+            text=True,
+        )
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.tmp.cleanup()
+
+    def test_commands_succeed(self):
+        self.assertEqual(self.rules.returncode, 0, self.rules.stderr)
+        self.assertIn("2 rule cards kept, 0 dropped", self.rules.stdout)
+        self.assertEqual(self.walk.returncode, 0, self.walk.stderr)
+        self.assertIn("1 refusals fixed", self.walk.stdout)
+
+    def test_pdf_has_every_part(self):
+        text = subprocess.run(
+            [
+                "/opt/homebrew/bin/pdftotext",
+                "-layout",
+                str(self.d / "run" / "pack.pdf"),
+                "-",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        text = " ".join(text.split())
+        for want in (
+            "Permit and safety checklist",
+            "Not seen on the walk",
+            "Met: seen on the walk",
+            "Escape plan",
+            "Listing pack",
+            "Cleaning quote",
+            "105 minutes",
+            "Dishwasher mentioned but not seen",
+            "installed in each sleeping room",
+        ):
+            self.assertIn(want, text)
+        self.assertNotIn(
+            "Dishwasher.", text.replace("Dishwasher mentioned", "")
+        )  # the refused claim never lands
+
+    def test_trace_records_every_call_and_cost(self):
+        lines = [
+            json.loads(x) for x in (self.d / "ledger.jsonl").read_text().splitlines()
+        ]
+        reserves = [x for x in lines if x["event"] == "reserve"]
+        done = [x for x in lines if x["event"] == "done"]
+        self.assertEqual(len(reserves), len(done))
+        purposes = [x["purpose"] for x in reserves]
+        self.assertEqual(purposes[0], "rules:Test City Code")
+        self.assertTrue(any(p.startswith("transcribe:") for p in purposes))
+        self.assertTrue(any(p.startswith("survey:") for p in purposes))
+        self.assertIn("agent:step1", purposes)
+        self.assertNotIn(
+            "fake", (self.d / "ledger.jsonl").read_text().replace('"fake"', "")
+        )
+
+    def test_rerun_pays_nothing_for_cached_steps(self):
+        before = len((self.d / "ledger.jsonl").read_text().splitlines())
+        again = self.launch(
+            "walk",
+            str(self.d / "walk.mp4"),
+            "--rules",
+            str(self.d / "rules.json"),
+            "--property",
+            "Test Unit",
+            "--out",
+            str(self.d / "run"),
+        )
+        self.assertEqual(again.returncode, 0, again.stderr)
+        new = [
+            json.loads(x)["purpose"]
+            for x in (self.d / "ledger.jsonl").read_text().splitlines()[before:]
+            if json.loads(x)["event"] == "reserve"
+        ]
+        self.assertTrue(
+            all(p.startswith("agent:") for p in new), new
+        )  # no transcribe or survey again

@@ -1,0 +1,231 @@
+import json
+import unittest
+
+from launch.agent import Session, run
+
+SURVEY = [
+    {"t": 2.0, "room": "Bedroom 1", "kind": "bedroom", "label": "bedroom"},
+    {"t": 2.0, "room": "Bedroom 1", "kind": "bed", "label": "queen bed"},
+    {
+        "t": 4.0,
+        "room": "Bedroom 1",
+        "kind": "smoke_detector",
+        "label": "ceiling smoke alarm",
+    },
+    {"t": 6.0, "room": "Bedroom 1", "kind": "exit", "label": "egress window"},
+    {"t": 8.0, "room": "Bathroom", "kind": "bathroom", "label": "full bath"},
+    {"t": 10.0, "room": "Kitchen", "kind": "kitchen", "label": "kitchen"},
+    {
+        "t": 12.0,
+        "room": "Kitchen",
+        "kind": "extinguisher",
+        "label": "fire extinguisher under sink",
+    },
+]
+FRAMES = [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0]
+RULES = [
+    {
+        "id": "R1",
+        "topic": "smoke",
+        "requirement": "Smoke alarm in every sleeping room",
+        "quote": "...",
+    },
+    {
+        "id": "R2",
+        "topic": "co",
+        "requirement": "CO alarm within 15 feet of sleeping rooms",
+        "quote": "...",
+    },
+]
+
+
+def session():
+    return Session(SURVEY, RULES, FRAMES)
+
+
+def fc(name, i, **args):
+    return {
+        "type": "function_call",
+        "name": name,
+        "call_id": f"c{i}",
+        "arguments": json.dumps(args),
+    }
+
+
+class FakeEmber:
+    """Plays back scripted tool calls, one list per turn, and records what it was sent."""
+
+    def __init__(self, turns):
+        self.turns, self.sent = list(turns), []
+
+    def __call__(self, items, **kw):
+        self.sent.append((items, kw))
+        out = self.turns.pop(0) if self.turns else []
+        return {
+            "id": f"resp{len(self.sent)}",
+            "output": out,
+            "usage": {"input_tokens": 100, "output_tokens": 50},
+        }
+
+
+GOOD = [
+    [fc("find_rules", 1, topic="smoke")],
+    [
+        fc(
+            "add_item",
+            2,
+            doc="permit",
+            section="Smoke alarms",
+            text="Smoke alarm on the bedroom ceiling.",
+            frames=[4.0],
+            rule_id="R1",
+            status="met",
+        ),
+        fc(
+            "add_item",
+            3,
+            doc="permit",
+            section="CO alarms",
+            text="No CO alarm seen near the bedroom.",
+            frames=[],
+            rule_id="R2",
+            status="not_seen",
+        ),
+        fc(
+            "add_item",
+            4,
+            doc="escape",
+            section="Bedroom 1",
+            text="Egress window.",
+            frames=[6.0],
+        ),
+        fc(
+            "add_item",
+            5,
+            doc="listing",
+            section="Bedroom 1",
+            text="Queen bed.",
+            frames=[2.0],
+        ),
+        fc("clean_quote", 6, bedrooms=1, beds=1, bathrooms=1, kitchens=1),
+    ],
+    [fc("finish", 7)],
+]
+
+
+class AgentTest(unittest.TestCase):
+    def test_happy_path_fills_every_document(self):
+        s = run(session(), respond=FakeEmber(GOOD))
+        self.assertTrue(s.done)
+        self.assertEqual(s.refusals, 0)
+        self.assertEqual(
+            [len(s.docs[d]) for d in ("permit", "escape", "listing")], [2, 1, 1]
+        )
+        self.assertEqual(s.quote["minutes"], 30 + 20 + 25 + 25 + 5)
+
+    def test_claims_without_evidence_are_refused(self):
+        s = session()
+        self.assertFalse(
+            s.add_item("listing", "Kitchen", "Dishwasher.", [])["ok"]
+        )  # no frame
+        self.assertFalse(
+            s.add_item("listing", "Kitchen", "Dishwasher.", [99.0])["ok"]
+        )  # no such frame
+        self.assertFalse(
+            s.add_item("listing", "Kitchen", "Dishwasher.", [14.0])["ok"]
+        )  # frame, nothing observed
+        self.assertTrue(
+            s.add_item("listing", "Kitchen", "Extinguisher under the sink.", [12.2])[
+                "ok"
+            ]
+        )  # within slack
+        self.assertEqual(s.docs["listing"][0]["frames"], [12.0])
+
+    def test_permit_lines_need_a_real_rule_and_status(self):
+        s = session()
+        self.assertFalse(
+            s.add_item(
+                "permit", "X", "Licence posted.", [4.0], rule_id="R9", status="met"
+            )["ok"]
+        )
+        self.assertFalse(
+            s.add_item(
+                "permit", "X", "Smoke alarm.", [4.0], rule_id="R1", status="maybe"
+            )["ok"]
+        )
+        self.assertFalse(
+            s.add_item("permit", "X", "Smoke alarm.", [], rule_id="R1", status="met")[
+                "ok"
+            ]
+        )
+        self.assertTrue(
+            s.add_item(
+                "permit", "X", "CO alarm not seen.", [], rule_id="R2", status="not_seen"
+            )["ok"]
+        )
+        paperwork = s.add_item(
+            "permit",
+            "Y",
+            "Register with the city.",
+            [],
+            rule_id="R1",
+            status="paperwork",
+        )
+        self.assertTrue(paperwork["ok"])
+        self.assertEqual(s.docs["permit"][-1]["frames"], [])
+
+    def test_clean_quote_counts_must_match_observations(self):
+        s = session()
+        r = s.clean_quote(bedrooms=2, beds=1, bathrooms=1, kitchens=1)
+        self.assertFalse(r["ok"])
+        self.assertIn('"observed": 1', r["error"])
+        self.assertIsNone(s.quote)
+
+    def test_finish_refused_until_complete(self):
+        s = session()
+        self.assertFalse(s.finish()["ok"])
+        self.assertFalse(s.done)
+
+    def test_refusal_goes_back_to_ember(self):
+        fake = FakeEmber(
+            [
+                [
+                    fc(
+                        "add_item",
+                        1,
+                        doc="listing",
+                        section="K",
+                        text="Dishwasher.",
+                        frames=[],
+                    )
+                ]
+            ]
+        )
+        s = run(session(), respond=fake)
+        items, kw = fake.sent[1]
+        self.assertEqual(items[0]["call_id"], "c1")
+        self.assertFalse(json.loads(items[0]["output"])["ok"])
+        self.assertEqual(kw["extra"]["previous_response_id"], "resp1")
+        self.assertFalse(s.done)
+
+    def test_loop_stops_at_max_steps(self):
+        fake = FakeEmber([[fc("find_rules", i, topic="smoke")] for i in range(50)])
+        run(session(), respond=fake, max_steps=5)
+        self.assertEqual(len(fake.sent), 6)
+
+    def test_bad_tool_and_bad_json_are_refused(self):
+        fake = FakeEmber(
+            [
+                [
+                    fc("delete_everything", 1),
+                    {
+                        "type": "function_call",
+                        "name": "add_item",
+                        "call_id": "c2",
+                        "arguments": "{oops",
+                    },
+                ]
+            ]
+        )
+        s = run(session(), respond=fake)
+        self.assertEqual(s.refusals, 2)
