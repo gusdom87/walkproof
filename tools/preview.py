@@ -100,12 +100,16 @@ def build() -> None:
 
 def main() -> None:
     port = int(os.environ.get("PREVIEW_PORT", "8765"))
-    build()
-    httpd = ThreadingHTTPServer(("127.0.0.1", port), partial(RangeHandler, directory=str(OUT)))
-    print(
-        f"serving {OUT}\n  portfolio: http://127.0.0.1:{port}/\n  run page:  http://127.0.0.1:{port}/unit-a/index.html"
-    )
-    httpd.serve_forever()
+    if sys.argv[1:2] == ["--serve"]:  # just serve: host finished runs as they are
+        root = Path(sys.argv[2] if len(sys.argv) > 2 else "runs").resolve()
+        print(f"serving {root} at http://127.0.0.1:{port}/ (video seeking supported)")
+    else:
+        build()
+        root = OUT
+        print(
+            f"serving {OUT}\n  portfolio: http://127.0.0.1:{port}/\n  run page: http://127.0.0.1:{port}/unit-a/index.html"
+        )
+    ThreadingHTTPServer(("127.0.0.1", port), partial(RangeHandler, directory=str(root))).serve_forever()
 
 
 if __name__ == "__main__":

@@ -100,7 +100,7 @@ class EndToEnd(unittest.TestCase):
         text = " ".join(text.split())
         for want in (
             PROPERTY,
-            "Frames cited above",
+            "Checklist: frames cited",
             "MUSE EMBER LAUNCH AGENT",
             "Permit and safety checklist",
             "Not seen on the walk",
@@ -118,7 +118,8 @@ class EndToEnd(unittest.TestCase):
 
     def test_pack_has_evidence_thumbnails_per_document(self):
         pack = (self.d / "run" / "pack.md").read_text()
-        self.assertEqual(pack.count("| Frames cited above |"), 3)  # permit, escape, listing
+        for title in ("Checklist", "Escape plan", "Listing pack"):
+            self.assertIn(f"| {title}: frames cited |", pack)
         thumbs = sorted(p.name for p in (self.d / "run" / "evidence").glob("*.jpg"))
         self.assertEqual(len(thumbs), 4)  # smoke alarm, exit, extinguisher, bed
         for name in thumbs:
@@ -253,6 +254,13 @@ class EndToEnd(unittest.TestCase):
             self.assertIn(message, run.stderr)
             self.assertEqual((self.d / "ledger.jsonl").read_text(), before)  # no narration or survey call
             self.assertFalse((self.d / f"out-{name}" / "manifest.json").exists())
+
+    def test_portfolio_links_both_ways(self):
+        out = self.d / "portfolio.html"
+        run = self.launch("portfolio", str(self.d / "run"), "--out", str(out))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn('href="run/index.html"', out.read_text())
+        self.assertIn('<a href="../portfolio.html">All properties</a>', (self.d / "run" / "index.html").read_text())
 
     def test_trace_records_every_call_and_cost(self):
         lines = [json.loads(x) for x in (self.d / "ledger.jsonl").read_text().splitlines()]

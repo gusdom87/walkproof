@@ -35,6 +35,10 @@ walk video name property:
 preview:
     {{PY}} tools/preview.py
 
+# Host finished runs with video seeking (for the demo pages): http://127.0.0.1:8765/
+serve dir="runs":
+    {{PY}} tools/preview.py --serve "$1"
+
 # Spend ledger: just run spend | reconcile <meta-usd> "<note>" | external <usd> "<note>" | export
 run *args:
     {{PY}} -m ember "$@"

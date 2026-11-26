@@ -6,7 +6,7 @@ from launch import render
 class EvidenceTable(unittest.TestCase):
     def test_grid_of_four_with_time_captions(self):
         rows = render.evidence_table([("evidence/a.jpg", 8.0), ("evidence/b.jpg", 70.4)])
-        self.assertEqual(rows[0], "| Frames cited above | | | |")
+        self.assertEqual(rows[0], "| Document: frames cited | | | |")
         self.assertIn('![frame at 0:08](evidence/a.jpg "0:08")', rows[2])
         self.assertIn('![frame at 1:10](evidence/b.jpg "1:10")', rows[2])
         self.assertEqual(rows[2].count("|"), 5)  # four cells, padded

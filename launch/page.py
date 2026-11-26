@@ -3,10 +3,12 @@
 One self-contained HTML file per run (inline CSS and JS, frames referenced relatively). Uses the real
 video when the run folder has walk.mp4, else a frame viewer built from the sampled frames, so a
 replayed sample works without shipping the video. A portfolio page compares several runs.
+Brand: navy for text and fills, amber only for rules, borders and fills (never as text, never behind white).
 """
 
 import html
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -37,40 +39,60 @@ def script_json(value: Any) -> str:
     return json.dumps(value).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
+N, A, C, T, M = BRAND["navy"], BRAND["amber"], BRAND["cream"], BRAND["text"], BRAND["muted"]
 CSS = f"""
 * {{ box-sizing: border-box; }}
-body {{ margin: 0; font: 15px/1.5 -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
-  color: {BRAND["text"]}; background: {BRAND["cream"]}; }}
-header {{ background: {BRAND["navy"]}; color: #fff; padding: 18px 28px; display: flex; align-items: baseline; gap: 18px;
+body {{ margin: 0; font: 15px/1.5 -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; color: {T};
+  background: {C}; }}
+a {{ color: {N}; font-weight: 600; text-decoration: underline; text-decoration-color: {A};
+  text-decoration-thickness: 2px; text-underline-offset: 3px; }}
+a:focus-visible, button:focus-visible, video:focus-visible {{ outline: 3px solid {N}; outline-offset: 2px; }}
+header {{ background: {N}; color: #fff; padding: 18px 28px; display: flex; align-items: baseline; gap: 18px;
   flex-wrap: wrap; }}
-header h1 {{ margin: 0; font-size: 22px; }} header .sub {{ opacity: .8; }}
-.stats {{ display: flex; gap: 12px; padding: 16px 28px; flex-wrap: wrap; }}
+header h1 {{ margin: 0; font-size: 22px; }} header .sub {{ opacity: .85; }}
+header a {{ color: #fff; margin-left: auto; }} header a:focus-visible {{ outline-color: #fff; }}
+.layout {{ display: grid; grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr); gap: 20px; padding: 16px 28px 28px;
+  grid-template-areas: "stats stats" "viewer docs"; }}
+.layout.single {{ grid-template-columns: minmax(0, 1fr); grid-template-areas: "stats" "docs"; }}
+.stats {{ grid-area: stats; display: flex; gap: 12px; flex-wrap: wrap; }}
 .stat {{ background: #fff; border-radius: 10px; padding: 10px 16px; min-width: 130px; box-shadow: 0 1px 2px #0001; }}
-.stat b {{ display: block; font-size: 22px; color: {BRAND["navy"]}; }} .stat span {{ color: {BRAND["muted"]};
-  font-size: 13px; }}
-.stat.money b {{ color: {BRAND["amber"]}; }}
-main {{ display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: 20px; padding: 0 28px 28px; }}
-.viewer {{ position: sticky; top: 12px; align-self: start; background: #000; border-radius: 12px; overflow: hidden; }}
+.stat b {{ display: block; font-size: 22px; color: {N}; }}
+.stat span, .stat li {{ color: {M}; font-size: 13px; }}
+.stat.money {{ border-left: 4px solid {A}; }}
+.stat ul {{ list-style: none; margin: 2px 0 0; padding: 0; }} .stat li b {{ display: inline; font-size: 15px; }}
+.viewer {{ grid-area: viewer; position: sticky; top: 12px; align-self: start; background: #000; border-radius: 12px;
+  overflow: hidden; }}
 .viewer video, .viewer img {{ width: 100%; display: block; max-height: 78vh; object-fit: contain; background: #000; }}
-.viewer .time {{ color: #fff; padding: 8px 12px; font-variant-numeric: tabular-nums; background: {BRAND["navy"]}; }}
+.viewer .time {{ color: #fff; padding: 8px 12px; font-variant-numeric: tabular-nums; background: {N}; }}
+.docs {{ grid-area: docs; min-width: 0; }}
 .docs section {{ background: #fff; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px;
   box-shadow: 0 1px 2px #0001; }}
-.docs h2 {{ margin: 0 0 8px; color: {BRAND["navy"]}; font-size: 18px; border-bottom: 2px solid {BRAND["amber"]};
-  padding-bottom: 4px; }}
-.docs h3 {{ margin: 12px 0 4px; font-size: 14px; color: {BRAND["navy"]}; }}
+.docs h2 {{ margin: 0 0 8px; color: {N}; font-size: 18px; border-bottom: 2px solid {A}; padding-bottom: 4px; }}
+.docs h3 {{ margin: 12px 0 4px; font-size: 14px; color: {N}; }}
 .item {{ padding: 6px 0; border-bottom: 1px solid #eee7da; }}
-.rule {{ color: {BRAND["muted"]}; font-size: 13px; }}
-.tag {{ font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 9px; margin-right: 6px; }}
+.rule {{ color: {M}; font-size: 13px; }}
+.tag {{ font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 9px; }}
 .tag.met {{ background: #e3f1e6; color: #22603a; }} .tag.todo {{ background: #fbe6dc; color: #a4461e; }}
-.tag.unseen {{ background: #eceff4; color: #4a5568; }} .tag.paper {{ background: #f4ecdf; color: #7a5520; }}
-button.t {{ border: 1px solid {BRAND["amber"]}; background: #fff; color: {BRAND["navy"]}; border-radius: 6px;
-  padding: 0 6px; margin-left: 4px; cursor: pointer; font: inherit; font-size: 12px; }}
-button.t:hover, button.t.on {{ background: {BRAND["amber"]}; color: #fff; }}
+.tag.unseen {{ background: #eceff4; color: #4a5568; }} .tag.paper {{ background: #f4ecdf; color: #6b4a1c; }}
+button.t {{ border: 1px solid {A}; background: #fff; color: {N}; border-radius: 6px; padding: 0 6px; margin-left: 4px;
+  cursor: pointer; font: inherit; font-size: 12px; }}
+button.t:hover, button.t.on {{ background: {A}; color: {N}; }}
+.table-wrap {{ overflow-x: auto; }}
 table {{ border-collapse: collapse; width: 100%; }} th, td {{ text-align: left; padding: 6px 8px;
   border-bottom: 1px solid #eee7da; }}
-th {{ background: {BRAND["navy"]}; color: #fff; font-weight: 600; }}
-footer {{ padding: 0 28px 28px; color: {BRAND["muted"]}; font-size: 13px; }}
-@media (max-width: 900px) {{ main {{ grid-template-columns: 1fr; }} .viewer {{ position: static; }} }}
+th {{ background: {N}; color: #fff; font-weight: 600; }}
+footer {{ padding: 0 28px 28px; color: {M}; font-size: 13px; }}
+@media (max-width: 900px) {{
+  header {{ padding: 14px 16px; }}
+  .layout, .layout.single {{ grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; }}
+  .layout {{ grid-template-areas: "viewer" "stats" "docs"; }}
+  .layout.single {{ grid-template-areas: "stats" "docs"; }}
+  .stats {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }}
+  .stat {{ min-width: 0; padding: 8px 12px; }} .stat.wide {{ grid-column: 1 / -1; }}
+  .viewer {{ position: static; }}
+  button.t {{ min-height: 44px; min-width: 44px; margin: 4px 0 0 4px; }}
+  footer {{ padding: 0 16px 16px; }}
+}}
 """
 
 JS = """
@@ -79,25 +101,32 @@ const video = document.querySelector('video');
 const still = document.getElementById('still');
 const label = document.getElementById('time');
 function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
-function show(t) {
+function show(t, what) {
+  const at = 'At ' + clock(t) + (what ? ': ' + what : '');
   if (video) {
+    label.textContent = 'Jumping to ' + clock(t) + '\\u2026';
+    video.addEventListener('seeked', () => { label.textContent = at; }, { once: true });
     const seek = () => { video.currentTime = t; video.play(); };
     if (video.readyState >= 1) seek(); else video.addEventListener('loadedmetadata', seek, { once: true });
-  }
-  else if (still) {
+  } else if (still) {
     let best = frames[0];
     for (const f of frames) if (Math.abs(f.t - t) < Math.abs(best.t - t)) best = f;
-    still.src = best.file; still.alt = 'frame at ' + clock(best.t);
+    still.src = best.file;
+    still.alt = 'Frame at ' + clock(best.t) + (what ? ': ' + what : '');
+    label.textContent = at;
   }
-  label.textContent = 'At ' + clock(t);
   document.querySelectorAll('button.t').forEach(b => b.classList.toggle('on', Number(b.dataset.t) === t));
 }
-document.querySelectorAll('button.t').forEach(b => b.addEventListener('click', () => show(Number(b.dataset.t))));
+document.querySelectorAll('button.t').forEach(b =>
+  b.addEventListener('click', () => show(Number(b.dataset.t), b.dataset.what)));
 """
 
 
-def _times(frames: list[float]) -> str:
-    return "".join(f'<button class="t" data-t="{t:g}" title="show this moment">{clock(t)}</button>' for t in frames)
+def _times(frames: list[float], what: str) -> str:
+    return "".join(
+        f'<button class="t" data-t="{t:g}" data-what="{esc(what)}" title="show this moment">{clock(t)}</button>'
+        for t in frames
+    )
 
 
 def _rule(rule: Json | None) -> str:
@@ -107,7 +136,7 @@ def _rule(rule: Json | None) -> str:
     return f'<div class="rule">{esc(rule["requirement"])} &ldquo;{esc(rule["quote"])}&rdquo; ({esc(where)})</div>'
 
 
-def _stat(value: str, label: str, css: str) -> str:
+def _stat(value: str, label: str, css: str = "") -> str:
     return f'<div class="stat {css}"><b>{esc(value)}</b><span>{esc(label)}</span></div>'
 
 
@@ -118,8 +147,8 @@ def _sections(items: list[Json]) -> dict[str, list[Json]]:
     return out
 
 
-def run_page(run: Path, record: Json, manifest: Manifest, rules: dict[str, Json]) -> str:
-    """The demo page for one finished run (record is the run's docs.json)."""
+def run_page(run: Path, record: Json, manifest: Manifest, rules: dict[str, Json], back: str | None = None) -> str:
+    """The demo page for one finished run (record is the run's docs.json). back: link to the portfolio page."""
     docs, quote = record["docs"], record["quote"]
     steps = record.get("step_costs") or {}
     cost = float(record["cost_usd"])
@@ -128,24 +157,30 @@ def run_page(run: Path, record: Json, manifest: Manifest, rules: dict[str, Json]
     viewer = (
         f'<video src="{VIDEO_NAME}" controls playsinline preload="metadata"></video>'
         if has_video
-        else f'<img id="still" src="{esc(first["file"]) if first else ""}" alt="walk-through frame">'
+        else f'<img id="still" src="{esc(first["file"]) if first else ""}" '
+        f'alt="Frame at {clock(first["t"]) if first else "0:00"}">'
     )
-    stats: list[tuple[str, str, str]] = [
-        (f"${cost:.4f}", "Muse Ember cost of this pack", "money"),
-        (f"{record.get('frames', len(manifest['frames']))}", f"frames from {clock(manifest['duration'])} of video", ""),
-        (str(record.get("observations", "")), "things seen", ""),
-        (str(sum(len(v) for v in docs.values())), "checked lines", ""),
-        (str(record.get("refusals", 0)), "claims refused, then fixed", ""),
+    stats = [
+        _stat(f"${cost:.4f}", "Muse Ember cost of this pack", "money wide"),
+        _stat(
+            str(record.get("frames", len(manifest["frames"]))),
+            f"frames read, from {clock(manifest['duration'])} of video",
+        ),
+        _stat(str(record.get("observations", "")), "things seen in the video"),
+        _stat(str(sum(len(v) for v in docs.values())), "lines in the pack, each checked"),
+        _stat(str(record.get("refusals", 0)), "claims the checks refused"),
     ]
-    stats += [(f"${float(v):.4f}", str(STEP_NAMES.get(str(k), k)), "") for k, v in steps.items()]
+    if steps:
+        lines = "".join(f"<li>{esc(STEP_NAMES.get(str(k), k))} <b>${float(v):.4f}</b></li>" for k, v in steps.items())
+        stats.append(f'<div class="stat wide"><span>Cost by step</span><ul>{lines}</ul></div>')
     spent_all = float(record.get("spent_all_runs_usd", cost))
     if spent_all > cost + 1e-9:
-        stats.append((f"${spent_all:.4f}", "spent on this property across all runs", ""))
+        stats.append(_stat(f"${spent_all:.4f}", "spent on this property across all runs", "wide"))
     permit = "".join(
         f'<h3><span class="tag {STATUS[st][1]}">{esc(STATUS[st][0])}</span></h3>'
         + "".join(
             f'<div class="item">{esc(i["text"])}'
-            f"{_times(i['frames'])}" + _rule(rules.get(i.get("rule_id") or "")) + "</div>"
+            f"{_times(i['frames'], i['text'])}" + _rule(rules.get(i.get("rule_id") or "")) + "</div>"
             for i in docs["permit"]
             if i["status"] == st
         )
@@ -156,7 +191,7 @@ def run_page(run: Path, record: Json, manifest: Manifest, rules: dict[str, Json]
     def plain(doc: str) -> str:
         return "".join(
             f"<h3>{esc(section)}</h3>"
-            + "".join(f'<div class="item">{esc(i["text"])}{_times(i["frames"])}</div>' for i in items)
+            + "".join(f'<div class="item">{esc(i["text"])}{_times(i["frames"], i["text"])}</div>' for i in items)
             for section, items in _sections(docs[doc]).items()
         )
 
@@ -166,23 +201,25 @@ def run_page(run: Path, record: Json, manifest: Manifest, rules: dict[str, Json]
     )
     review = "".join(f'<div class="item">{esc(t)}</div>' for t in record.get("review", []))
     frame_list = [{"t": f["t"], "file": f["file"]} for f in manifest["frames"]]
+    back_link = f'<a href="{esc(back)}">All properties</a>' if back else ""
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Launch Pack: {esc(record["property"])}</title><style>{CSS}</style></head><body>
 <header><h1>Launch Pack</h1><span class="sub">{esc(record["property"])} &middot; one Ray-Ban Meta walk-through, \
-Muse Ember as the agent</span></header>
-<div class="stats">{"".join(_stat(*x) for x in stats)}</div>
-<main><div class="viewer">{viewer}<div class="time" id="time">Click any time to see that moment</div></div>
+Muse Ember as the agent</span>{back_link}</header>
+<main class="layout"><div class="stats">{"".join(stats)}</div>
+<div class="viewer">{viewer}<div class="time" id="time" aria-live="polite">Click any time to see that moment</div></div>
 <div class="docs">
 <section><h2>Permit and safety checklist</h2>{permit}</section>
 <section><h2>Escape plan</h2>{plain("escape")}</section>
 <section><h2>Listing pack</h2>{plain("listing")}</section>
-<section><h2>Cleaning quote</h2><table><tr><th>Item</th><th>Count</th><th>Minutes each</th></tr>{rows}</table>
+<section><h2>Cleaning quote</h2><div class="table-wrap"><table>
+<tr><th>Item</th><th>Count</th><th>Minutes each</th></tr>{rows}</table></div>
 <p>Estimated time per turnover: <b>{quote["minutes"]} minutes</b>.</p></section>
 {f"<section><h2>For the host to check</h2>{review}</section>" if review else ""}
 </div></main>
-<footer>Every line was accepted only after code checked it against an observed frame or a word-for-word rule quote.\
- The PDF version is pack.pdf in this folder.</footer>
+<footer>Each line was accepted only after code checked it: a cited frame where the item itself was seen, \
+or a rule quote found word for word in the section it names. The PDF version is pack.pdf in this folder.</footer>
 <script type="application/json" id="frames">{script_json(frame_list)}</script><script>{JS}</script>
 </body></html>"""
 
@@ -202,25 +239,29 @@ def portfolio_page(records: list[tuple[str, Json]]) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Launch Agent: portfolio</title>
 <style>{CSS}</style></head><body>
 <header><h1>Launch Agent</h1><span class="sub">{len(records)} properties, one walk-through each</span></header>
-<div class="stats"><div class="stat money"><b>${average:.4f}</b><span>average Muse Ember cost per property</span></div>
-<div class="stat money"><b>${average * 1000:.2f}</b><span>projected for 1,000 properties</span></div>
-<div class="stat"><b>${total:.4f}</b><span>total for these runs</span></div></div>
-<main style="grid-template-columns: 1fr"><div class="docs"><section><table>
-<tr><th>Property</th><th>Frames</th><th>Checked lines</th><th>Refusals fixed</th><th>Cost</th></tr>{"".join(rows)}
-</table></section></div></main></body></html>"""
+<main class="layout single"><div class="stats">
+{_stat(f"${average:.4f}", "average Muse Ember cost per property", "money wide")}
+{_stat(f"${average * 1000:.2f}", "projected for 1,000 properties", "money")}
+{_stat(f"${total:.4f}", "total for these runs")}</div>
+<div class="docs"><section><div class="table-wrap"><table>
+<tr><th>Property</th><th>Frames read</th><th>Lines in the pack</th><th>Claims refused</th><th>Cost of the pack</th></tr>
+{"".join(rows)}</table></div></section></div></main></body></html>"""
 
 
-def write_run_page(run: Path, rules: list[Json]) -> Path:
+def write_run_page(run: Path, rules: list[Json], back: str | None = None) -> Path:
     record = json.loads((run / "docs.json").read_text())
     manifest = json.loads((run / "manifest.json").read_text())
     page = run / "index.html"
-    page.write_text(run_page(run, record, manifest, {r["id"]: r for r in rules}))
+    page.write_text(run_page(run, record, manifest, {r["id"]: r for r in rules}, back))
     return page
 
 
 def write_portfolio(runs: list[Path], out: Path) -> Path:
-    records = [
-        (str((r / "index.html").relative_to(out.parent)), json.loads((r / "docs.json").read_text())) for r in runs
-    ]
+    """The portfolio page, and each run page rewritten with a link back to it."""
+    records = []
+    for r in runs:
+        records.append((os.path.relpath(r / "index.html", out.parent), json.loads((r / "docs.json").read_text())))
+        if (r / "rules.json").is_file():
+            write_run_page(r, json.loads((r / "rules.json").read_text()), os.path.relpath(out, r))
     out.write_text(portfolio_page(records))
     return out

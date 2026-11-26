@@ -63,7 +63,7 @@ class RunPage(unittest.TestCase):
         for want in (
             "$0.0123",
             "Muse Ember cost of this pack",
-            "frames from 1:15 of video",
+            "frames read, from 1:15 of video",
             "$0.0073",
             "Agent",
             'data-t="12"',
@@ -90,3 +90,29 @@ class Portfolio(unittest.TestCase):
         self.assertIn("$20.00", html)  # projected for 1,000
         self.assertIn("$0.0400", html)  # total
         self.assertIn('<a href="a/index.html">', html)
+
+
+class DesignRules(unittest.TestCase):
+    """Fixes from the design review: brand contrast, phone layout, tap targets, navigation."""
+
+    def test_amber_is_never_text_or_behind_white(self):
+        for rule in re.findall(r"[^{}]*\{[^{}]*\}", page.CSS):
+            body = rule[rule.index("{") :]
+            self.assertNotRegex(body, r"(?<![-\w])color:\s*#C7924B", rule)  # amber as text colour
+            if re.search(r"background:\s*#C7924B", body):
+                self.assertNotRegex(body, r"(?<![-\w])color:\s*#fff", rule)  # white on amber
+
+    def test_phone_layout_and_tap_targets(self):
+        phone = page.CSS[page.CSS.index("@media (max-width: 900px)") :]
+        self.assertIn('grid-template-areas: "viewer" "stats" "docs"', phone)  # video first on phones
+        self.assertIn("repeat(2, minmax(0, 1fr))", phone)
+        self.assertIn("min-height: 44px; min-width: 44px", phone)
+        self.assertIn(".table-wrap { overflow-x: auto; }", page.CSS)
+
+    def test_back_link_only_when_given_and_chip_label_escaped(self):
+        with tempfile.TemporaryDirectory() as d:
+            plain = page.run_page(Path(d), record(text='Bed <b>"x"</b>'), MANIFEST, RULES)
+            linked = page.run_page(Path(d), record(), MANIFEST, RULES, back="../index.html")
+        self.assertNotIn("All properties", plain)
+        self.assertIn('<a href="../index.html">All properties</a>', linked)
+        self.assertIn('data-what="Bed &lt;b&gt;&quot;x&quot;&lt;/b&gt;"', plain)

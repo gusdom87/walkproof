@@ -102,15 +102,15 @@ def pack_markdown(
                 f"  Rule: {md(r['requirement'])}. “{md(r['quote'])}” ({md(r['source'])} {md(r.get('section', ''))})"
             )
         lines.append("")
-    lines += evidence_table(evidence.get("permit", []))
+    lines += evidence_table(evidence.get("permit", []), "Checklist")
     lines += ["## Escape plan", ""]
     for section, items in by_section(session.docs["escape"]).items():
         lines += [f"### {md(section)}", ""] + [f"- {md(i['text'])}{seen(i['frames'])}" for i in items] + [""]
-    lines += evidence_table(evidence.get("escape", []))
+    lines += evidence_table(evidence.get("escape", []), "Escape plan")
     lines += ["## Listing pack", ""]
     for section, items in by_section(session.docs["listing"]).items():
         lines += [f"### {md(section)}", ""] + [f"- {md(i['text'])}{seen(i['frames'])}" for i in items] + [""]
-    lines += evidence_table(evidence.get("listing", []))
+    lines += evidence_table(evidence.get("listing", []), "Listing pack")
     q = quote
     lines += [
         "## Cleaning quote",
@@ -144,12 +144,12 @@ class PdfError(RuntimeError):
     pass
 
 
-def evidence_table(frames: list[tuple[str, float]]) -> list[str]:
+def evidence_table(frames: list[tuple[str, float]], title: str = "Document") -> list[str]:
     """A grid of the frames a document cites, each captioned with its time (the kit's image title)."""
     if not frames:
         return []
     shown = frames[:EVIDENCE_MAX]
-    lines = ["| Frames cited above |" + " |" * (EVIDENCE_COLS - 1), "|" + "---|" * EVIDENCE_COLS]
+    lines = [f"| {title}: frames cited |" + " |" * (EVIDENCE_COLS - 1), "|" + "---|" * EVIDENCE_COLS]
     for i in range(0, len(shown), EVIDENCE_COLS):
         row = [f'![frame at {clock(t)}]({path} "{clock(t)}")' for path, t in shown[i : i + EVIDENCE_COLS]]
         row += [" "] * (EVIDENCE_COLS - len(row))

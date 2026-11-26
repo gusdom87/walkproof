@@ -24,7 +24,7 @@ just test     # offline tests, including an end-to-end run against a fake Meta s
 just ci       # what CI runs: lint, format check, type check (pyright), tests
 ```
 
-`just demo` writes `runs/demo/pack.pdf` and `runs/demo/index.html` (open it in a browser). It replays the recorded Muse Ember answers through the same pipeline a live run uses; a request that was not recorded fails rather than being guessed.
+`just demo` writes `runs/demo/pack.pdf` and `runs/demo/index.html`. Open the page from disk, or run `just serve` to host `runs/` at http://127.0.0.1:8765/ with video seeking (a plain static server without byte-range support cannot jump the video). It replays the recorded Muse Ember answers through the same pipeline a live run uses; a request that was not recorded fails rather than being guessed.
 
 ## Live run
 

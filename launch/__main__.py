@@ -188,6 +188,7 @@ def run_walk(
     pdf = render.build_pdf(session, out, manifest, property_name=property_name, cost_usd=cost)
     if video is not None and not (out / page.VIDEO_NAME).exists():
         (out / page.VIDEO_NAME).symlink_to(video.resolve())  # the demo page plays the real walk-through
+    (out / "rules.json").write_text(json.dumps(rules, indent=2))  # the portfolio rewrites pages from it
     page.write_run_page(out, cast(list[Any], rules))
     print(
         f"{len(manifest['frames'])} frames, {len(survey['observations'])} observations, "
