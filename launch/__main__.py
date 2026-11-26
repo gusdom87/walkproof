@@ -84,6 +84,27 @@ def claim_run_folder(out: Path, source: str, property_name: str) -> None:
     record.write_text(json.dumps({"source": source, "property": property_name}, indent=2))
 
 
+RULE_FIELDS = ("id", "source", "topic", "section", "requirement", "quote")
+
+
+def load_rules(path: Path) -> list[RuleCard]:
+    """Rule cards, checked for shape before any paid step runs."""
+    try:
+        cards = json.loads(path.read_text())
+    except json.JSONDecodeError as e:
+        raise InputError(f"rules file {path} is not valid JSON ({e.msg}, line {e.lineno})") from None
+    if not isinstance(cards, list) or not cards:
+        raise InputError(f"rules file {path} must be a non-empty list of rule cards")
+    for n, card in enumerate(cards, 1):
+        missing = [k for k in RULE_FIELDS if not isinstance(card, dict) or not str(card.get(k, "")).strip()]
+        if missing:
+            raise InputError(f"rules file {path}: card {n} is missing {missing}")
+    ids = [c["id"] for c in cards]
+    if len(set(ids)) != len(ids):
+        raise InputError(f"rules file {path}: rule ids repeat")
+    return cast(list[RuleCard], cards)
+
+
 class AgentIncomplete(RuntimeError):
     """The agent ran out of steps before finishing the documents."""
 
@@ -126,6 +147,7 @@ def run_walk(
     out.mkdir(parents=True, exist_ok=True)
     if video is None and not (out / "manifest.json").is_file():
         raise FileNotFoundError(f"no video given and no frames in {out}")
+    rules = load_rules(rules_file)  # before any paid step
     first_entry = client.ledger_size()
     manifest: Manifest = cached(out / "manifest.json", lambda: frames.sample(cast(Path, video), out))
     say(
@@ -136,7 +158,6 @@ def run_walk(
     say(f"narration: {len(transcript)} timestamped lines")
     survey: Survey = cached(out / "survey.json", lambda: _survey(out, manifest, transcript))
     say(f"survey: {len(survey['observations'])} observations ({survey['dropped']} dropped by the frame check)")
-    rules = cast(list[RuleCard], json.loads(rules_file.read_text()))
     session = agent.Session(survey["observations"], rules, [f["t"] for f in manifest["frames"]])
     say(f"agent: {len(rules)} rule cards; every tool call is checked")
     agent.run(session, log=say)
@@ -191,6 +212,7 @@ def _account(out: Path, this_run: dict[str, float]) -> tuple[dict[str, float], f
 
 def cmd_walk(a: argparse.Namespace) -> None:
     video, rules_file = _need(a.video, "video"), _need(a.rules, "rules file")
+    load_rules(rules_file)
     claim_run_folder(Path(a.out), f"video:{fingerprint(video)}", a.property)
     run_walk(Path(a.out), rules_file, a.property, video=video, quiet=a.quiet)
 
@@ -204,6 +226,7 @@ def cmd_demo(a: argparse.Namespace) -> None:
     for name in SAMPLE_FILES:
         _need(str(sample / name), "sample file")
     meta = json.loads((sample / "sample.json").read_text())
+    load_rules(sample / "rules.json")
     claim_run_folder(out, f"sample:{fingerprint(sample / 'manifest.json')}", meta["property"])
     shutil.copy2(sample / "manifest.json", out / "manifest.json")
     for folder in ("frames", "audio"):

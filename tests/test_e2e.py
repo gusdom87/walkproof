@@ -230,6 +230,30 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(run.returncode, 2, run.stderr)
         self.assertIn("no record of their video", run.stderr)
 
+    def test_bad_rules_file_stops_before_any_paid_call(self):
+        for name, content, message in (
+            ("broken.json", "{", "is not valid JSON"),
+            ("empty.json", "[]", "must be a non-empty list"),
+            ("short.json", '[{"id": "R1", "topic": "smoke"}]', "card 1 is missing"),
+        ):
+            rules = self.d / name
+            rules.write_text(content)
+            before = (self.d / "ledger.jsonl").read_text()
+            run = self.launch(
+                "walk",
+                str(self.d / "walk.mp4"),
+                "--rules",
+                str(rules),
+                "--property",
+                "P",
+                "--out",
+                str(self.d / f"out-{name}"),
+            )
+            self.assertEqual(run.returncode, 2, run.stderr)
+            self.assertIn(message, run.stderr)
+            self.assertEqual((self.d / "ledger.jsonl").read_text(), before)  # no narration or survey call
+            self.assertFalse((self.d / f"out-{name}" / "manifest.json").exists())
+
     def test_trace_records_every_call_and_cost(self):
         lines = [json.loads(x) for x in (self.d / "ledger.jsonl").read_text().splitlines()]
         reserves = [x for x in lines if x["event"] == "reserve"]
