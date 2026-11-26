@@ -8,11 +8,12 @@ can fix it. Whatever Ember gives up on goes to the review list.
 """
 
 import json
+import time
 from collections.abc import Callable, Iterable
 from typing import Any
 
 from ember import client
-from launch.models import CleanQuote, DocItem, Json, Observation, Respond, RuleCard
+from launch.models import CleanQuote, DocItem, Json, Observation, Respond, RuleCard, TraceEntry
 
 DOCS = {
     "permit": "Permit and safety checklist",
@@ -23,6 +24,7 @@ STATUSES = ("met", "to_do", "not_seen", "paperwork")
 MAX_STEPS = 40
 TIME_SLACK = 0.6  # seconds between a cited time and a sampled frame
 MAX_TEXT = 300
+MAX_LOOKS = 8  # closer looks are paid Ember calls; bounded per run
 
 # A "met" requirement must cite a frame where the kind of thing it requires was observed. First match wins:
 # carbon monoxide comes before smoke because the CO law mentions combined smoke detectors.
@@ -94,6 +96,17 @@ TOOLS: list[Json] = [
         ["doc", "section", "text", "frames"],
     ),
     _tool(
+        "look_closer",
+        "Look again at one frame at full size and ask a question about it (e.g. 'is the ceiling device a smoke "
+        "alarm or a CO alarm?'). Items it confirms become observations at that time, which you can then cite. "
+        "Use it when a frame is unclear, before claiming something; it costs a call, so use it only when needed.",
+        {
+            "t": {"type": "number", "description": "the frame time to look at"},
+            "question": {"type": "string", "description": "one short question"},
+        },
+        ["t", "question"],
+    ),
+    _tool(
         "clean_quote",
         "Make the cleaning quote. Give the counts you saw; "
         "code checks them against the observations and does the maths.",
@@ -117,6 +130,7 @@ or about how inspectors work. Put filings, fees, taxes and registrations under s
 2. escape: per room, the exits, then where the extinguisher and alarms are.
 3. listing: amenities and room-by-room facts guests care about, plus a short photo shot list.
 4. clean_quote: the counts of bedrooms, beds, bathrooms and kitchens.
+If a frame is unclear (which device is on the ceiling, is that an exit), call look_closer before claiming it.
 Only state what an observation shows, and cite its frame times. A met requirement must cite a frame where that very \
 item was observed; escape lines must cite exits, stairs, extinguishers or alarms.
 If a tool refuses a line, fix it or send it to review.
@@ -126,8 +140,17 @@ Never invent rules, quotes, measurements or prices. Call finish when done."""
 class Session:
     """The documents being built, and the checks every tool call must pass."""
 
-    def __init__(self, survey: list[Observation], rules: Iterable[RuleCard], frame_times: Iterable[float]) -> None:
-        self.obs = survey
+    def __init__(
+        self,
+        survey: list[Observation],
+        rules: Iterable[RuleCard],
+        frame_times: Iterable[float],
+        looker: Callable[[float, str], tuple[str, list[Observation]]] | None = None,
+    ) -> None:
+        self.obs = list(survey)
+        self.looker = looker
+        self.looks = 0
+        self.trace: list[TraceEntry] = []
         self.rules: dict[str, RuleCard] = {r["id"]: r for r in rules}
         self.frame_times = sorted(frame_times)
         self.docs: dict[str, list[DocItem]] = {d: [] for d in DOCS}
@@ -175,6 +198,19 @@ class Session:
         minutes = CLEAN_MINUTES["base"] + sum(CLEAN_MINUTES[k] * v for k, v in given.items())
         self.quote = {"counts": given, "minutes": minutes, "assumptions": dict(CLEAN_MINUTES)}
         return {"ok": True, "minutes": minutes}
+
+    def look_closer(self, t: float, question: str) -> Json:
+        frame = self._frame(t)
+        if frame is None:
+            return self._refuse(f"no frame at t={t}; look at a time returned by find_observations")
+        if self.looker is None:
+            return self._refuse("closer looks are not available in this run")
+        if self.looks >= MAX_LOOKS:
+            return self._refuse(f"no closer looks left (limit {MAX_LOOKS} per run)")
+        self.looks += 1
+        answer, seen = self.looker(frame, question.strip())
+        self.obs += seen
+        return {"ok": True, "t": frame, "answer": answer, "added": [f"{o['kind']}: {o['label']}" for o in seen]}
 
     def send_to_review(self, text: str) -> Json:
         self.review.append(text.strip())
@@ -251,20 +287,36 @@ class Session:
         return {"ok": False, "error": why}
 
 
+def summarize_args(name: str, args: dict[str, Any]) -> dict[str, Any]:
+    """The arguments worth showing a reader, in a stable order."""
+    if name == "clean_quote":
+        return dict(args)
+    keys = ("doc", "section", "status", "rule_id", "topic", "kind", "room", "t", "question", "text", "frames")
+    return {k: args[k] for k in keys if args.get(k) not in (None, "", [])}
+
+
+def result_note(name: str, result: Json) -> str | None:
+    """The result in a few words, for accepted calls."""
+    if not result.get("ok", True):
+        return None
+    if name in ("find_rules", "find_observations"):
+        return f"{len(result.get('rules', result.get('observations', [])))} found"
+    if name == "look_closer":
+        added = ", ".join(result.get("added", [])) or "nothing new"
+        return f"{result.get('answer', '')} (added: {added})"
+    if name == "clean_quote":
+        return f"{result.get('minutes')} minutes per turnover"
+    return None
+
+
 def describe_call(name: str, args: dict[str, Any], result: Json) -> str:
     """One readable line per tool call: what Ember asked for, and what the checks said."""
-    shown = {k: args[k] for k in ("doc", "section", "status", "rule_id", "topic", "kind", "room") if args.get(k)}
-    if "text" in args:
-        text = str(args["text"])
+    shown = summarize_args(name, args)
+    if "text" in shown:
+        text = str(shown["text"])
         shown["text"] = text if len(text) <= 70 else text[:67] + "..."
-    if args.get("frames"):
-        shown["frames"] = args["frames"]
-    if name == "clean_quote":
-        shown = dict(args)
-    verdict = "accepted" if result.get("ok", True) else f"REFUSED: {result.get('error')}"
-    if name in ("find_rules", "find_observations"):
-        count = len(result.get("rules", result.get("observations", [])))
-        verdict = f"{count} found"
+    note = result_note(name, result)
+    verdict = f"REFUSED: {result.get('error')}" if not result.get("ok", True) else (note or "accepted")
     inner = ", ".join(f"{k}={v!r}" for k, v in shown.items())
     return f"{name}({inner}) -> {verdict}"
 
@@ -288,6 +340,7 @@ def run(
         {"type": "message", "role": "system", "content": INSTRUCTIONS},
         {"type": "message", "role": "user", "content": f"Walk-through summary: {context}. Start."},
     ]
+    started = time.monotonic()
     resp = respond(items, purpose="agent:start", extra={"tools": TOOLS}, max_output_tokens=4000)
     for step in range(max_steps):
         calls = [i for i in resp.get("output", []) if i.get("type") == "function_call"]
@@ -302,8 +355,21 @@ def run(
             else:
                 args = args if isinstance(args, dict) else {}
                 result = session.dispatch(c["name"], args)
+                line = describe_call(c["name"], args, result)
+                session.trace.append(
+                    {
+                        "step": step + 1,
+                        "tool": c["name"],
+                        "text": line,
+                        "ok": bool(result.get("ok", True)),
+                        "error": result.get("error"),
+                        "args": summarize_args(c["name"], args),
+                        "note": result_note(c["name"], result),
+                        "elapsed": round(time.monotonic() - started, 1),
+                    }
+                )
                 if log:
-                    log(f"  agent step {step + 1}: {describe_call(c['name'], args, result)}")
+                    log(f"  agent step {step + 1}: {line}")
             outputs.append({"type": "function_call_output", "call_id": c["call_id"], "output": json.dumps(result)})
         if session.done:
             break

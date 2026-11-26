@@ -9,6 +9,7 @@ Every step saves its result in the run folder and is skipped on a re-run, so not
 """
 
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -21,7 +22,7 @@ from typing import Any, cast
 
 from ember import client, export
 from launch import agent, frames, page, render, stages
-from launch.models import Manifest, RuleCard, Survey, TranscriptLine
+from launch.models import Manifest, Observation, RuleCard, Survey, TranscriptLine
 
 
 def cached[T](path: Path, make: Callable[[], T]) -> T:
@@ -158,7 +159,13 @@ def run_walk(
     say(f"narration: {len(transcript)} timestamped lines")
     survey: Survey = cached(out / "survey.json", lambda: _survey(out, manifest, transcript))
     say(f"survey: {len(survey['observations'])} observations ({survey['dropped']} dropped by the frame check)")
-    session = agent.Session(survey["observations"], rules, [f["t"] for f in manifest["frames"]])
+    by_time = {f["t"]: f for f in manifest["frames"]}
+    rooms = {o["t"]: o["room"] for o in survey["observations"]}
+
+    def looker(t: float, question: str) -> tuple[str, list[Observation]]:
+        return stages.look_closer(out, by_time[t], rooms.get(t, ""), question)
+
+    session = agent.Session(survey["observations"], rules, list(by_time), looker=looker)
     say(f"agent: {len(rules)} rule cards; every tool call is checked")
     agent.run(session, log=say)
     if cost_usd is None:
@@ -173,6 +180,8 @@ def run_walk(
         "quote": session.quote,
         "review": session.review,
         "refusals": session.refusals,
+        "looks": session.looks,
+        "trace": session.trace,
         "finished": session.done,
         "cost_usd": round(cost, 6),
         "step_costs": steps,
@@ -183,6 +192,11 @@ def run_walk(
         "observations": len(survey["observations"]),
     }
     (out / "docs.json").write_text(json.dumps(record, indent=2))
+    with (out / "trace.csv").open("w", newline="") as f:  # one row per tool call, for the video timeline
+        writer = csv.writer(f)
+        writer.writerow(["seconds", "turn", "tool", "verdict", "call"])
+        for e in session.trace:
+            writer.writerow([e["elapsed"], e["step"], e["tool"], "refused" if not e["ok"] else "accepted", e["text"]])
     if not session.done:
         raise AgentIncomplete(f"stopped before finishing ({session.refusals} refusals); see {out / 'docs.json'}")
     pdf = render.build_pdf(session, out, manifest, property_name=property_name, cost_usd=cost)

@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from ember import client
-from launch.models import Json, Manifest, Observation, Respond, RuleCard, TranscriptLine
+from launch.models import Frame, Json, Manifest, Observation, Respond, RuleCard, TranscriptLine
 
 KINDS = [
     "bedroom",
@@ -176,6 +176,56 @@ def survey(
                 }
             )
     return observations, dropped
+
+
+def look_closer(
+    run_dir: str | Path, frame: Frame, room_hint: str, question: str, *, respond: Respond = client.respond
+) -> tuple[str, list[Observation]]:
+    """Ember looks again at one frame at full size to answer the agent's question. Returns (answer, observations)."""
+    schema = {
+        "type": "object",
+        "properties": {
+            "answer": {"type": "string", "description": "a short, direct answer; say if the frame cannot tell"},
+            "observations": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "room": {"type": "string"},
+                        "kind": {"type": "string", "enum": KINDS},
+                        "label": {"type": "string"},
+                    },
+                    "required": ["room", "kind", "label"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        "required": ["answer", "observations"],
+        "additionalProperties": False,
+    }
+    content = [
+        {
+            "type": "input_text",
+            "text": (
+                f"One frame from a walk-through of a rental ({room_hint or 'room unknown'}). Question: {question}\n"
+                "Answer only from what the frame shows. List any item the question is about that you can clearly see."
+            ),
+        },
+        client.image_part(Path(run_dir) / frame["file"]),
+    ]
+    resp = respond(
+        [{"type": "message", "role": "user", "content": content}],
+        purpose=f"look:t={frame['t']}",
+        max_output_tokens=1200,
+        extra=_schema("look", schema),
+    )
+    data = _json(resp)
+    seen = [
+        Observation(t=frame["t"], room=str(o["room"]).strip(), kind=o["kind"], label=str(o["label"]).strip())
+        for o in data["observations"]
+        if o["kind"] in KINDS and str(o["room"]).strip() and str(o["label"]).strip()
+    ]
+    return str(data["answer"]).strip(), seen
 
 
 def _norm(s: str) -> str:

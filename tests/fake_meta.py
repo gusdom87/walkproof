@@ -70,6 +70,14 @@ class Handler(BaseHTTPRequestHandler):
                 },
                 rid,
             )
+        elif fmt == "look":
+            out = text_reply(
+                {
+                    "answer": "Yes, a ceiling smoke alarm.",
+                    "observations": [{"room": "Bedroom", "kind": "smoke_detector", "label": "ceiling smoke alarm"}],
+                },
+                rid,
+            )
         elif fmt == "survey":
             times = [
                 float(x)
@@ -161,6 +169,7 @@ class Handler(BaseHTTPRequestHandler):
                         {"bedrooms": 1, "beds": 1, "bathrooms": 1, "kitchens": 1},
                     ),
                     ("send_to_review", {"text": "Dishwasher mentioned but not seen."}),
+                    ("look_closer", {"t": t["smoke_detector"], "question": "Is the ceiling device a smoke alarm?"}),
                 ]
             else:
                 calls = [("finish", {})]

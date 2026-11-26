@@ -21,8 +21,24 @@ STATUS = {
     "paperwork": ("Paperwork", "paper"),
     "met": ("Met", "met"),
 }
-STEP_NAMES = {"transcribe": "Narration", "survey": "Frame survey", "agent": "Agent", "rules": "Rule cards"}
+STEP_NAMES = {
+    "transcribe": "Narration",
+    "survey": "Frame survey",
+    "agent": "Agent",
+    "look": "Closer looks",
+    "rules": "Rule cards",
+}
 VIDEO_NAME = "walk.mp4"
+TOOL_LABELS = {
+    "find_observations": "Searched what the walk showed",
+    "find_rules": "Looked up the rules",
+    "look_closer": "Looked closer at a frame",
+    "add_item": "Wrote a line",
+    "clean_quote": "Worked out the cleaning time",
+    "send_to_review": "Sent to the host's review list",
+    "finish": "Finished",
+}
+DOC_NAMES = {"permit": "Checklist", "escape": "Escape plan", "listing": "Listing pack"}
 
 
 def esc(value: object) -> str:
@@ -83,6 +99,14 @@ table {{ border-collapse: collapse; width: 100%; }} th, td {{ text-align: left; 
   border-bottom: 1px solid #eee7da; }}
 th {{ background: {N}; color: #fff; font-weight: 600; }}
 footer {{ padding: 0 28px 28px; color: {M}; font-size: 13px; }}
+ol.calls {{ list-style: none; margin: 8px 0 0; padding: 0; }}
+.call {{ padding: 6px 10px; border-left: 3px solid {A}; margin-bottom: 6px; background: #fff; }}
+.call.refused {{ border-left-color: #a4461e; background: #fbe6dc; }}
+.call .when {{ color: {M}; font-size: 12px; font-variant-numeric: tabular-nums; margin-right: 6px; }}
+.call .verdict {{ display: block; font-size: 13px; color: {M}; }}
+.call.refused .verdict {{ color: #7d2f12; font-weight: 600; }}
+.catch {{ padding: 8px 0; border-bottom: 1px solid #eee7da; }} .catch .next {{ color: #22603a; font-size: 13px; }}
+details summary {{ cursor: pointer; color: {N}; font-weight: 600; }}
 @media (max-width: 900px) {{
   header {{ padding: 14px 16px; }}
   .layout, .layout.single {{ grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; }}
@@ -129,6 +153,79 @@ def _times(frames: list[float], what: str) -> str:
         f'<button class="t" data-t="{t:g}" data-what="{esc(what)}" title="show this moment">{clock(t)}</button>'
         for t in frames
     )
+
+
+def _call_detail(entry: Json) -> str:
+    """What Ember asked for, in plain words, with frame times as clickable chips."""
+    a, tool = entry.get("args") or {}, entry["tool"]
+    if tool == "add_item":
+        status = (
+            f' <span class="tag {STATUS[a["status"]][1]}">{esc(STATUS[a["status"]][0])}</span>'
+            if a.get("status") in STATUS
+            else ""
+        )
+        where = f"{DOC_NAMES.get(a.get('doc', ''), a.get('doc', ''))} &middot; {esc(a.get('section', ''))}"
+        return (
+            f"{where}: &ldquo;{esc(a.get('text', ''))}&rdquo;{status}{_times(a.get('frames', []), a.get('text', ''))}"
+        )
+    if tool == "find_rules":
+        return f"topic &ldquo;{esc(a.get('topic', ''))}&rdquo;"
+    if tool == "find_observations":
+        return esc(" ".join(str(a[k]) for k in ("kind", "room") if a.get(k))) or "everything"
+    if tool == "look_closer" and "t" in a:
+        return f"{_times([float(a['t'])], str(a.get('question', '')))} &ldquo;{esc(a.get('question', ''))}&rdquo;"
+    if tool == "clean_quote":
+        return esc(", ".join(f"{v} {k}" for k, v in a.items()))
+    if tool == "send_to_review":
+        return f"&ldquo;{esc(a.get('text', ''))}&rdquo;"
+    return ""
+
+
+def _call(entry: Json) -> str:
+    refused = not entry["ok"]
+    verdict = f"Refused: {entry.get('error')}" if refused else (entry.get("note") or "Accepted")
+    return (
+        f'<li class="call{" refused" if refused else ""}">'
+        f'<span class="when">{float(entry.get("elapsed", 0)):.0f}s</span>'
+        f"<b>{esc(TOOL_LABELS.get(entry['tool'], entry['tool']))}</b> {_call_detail(entry)}"
+        f'<span class="verdict">{esc(verdict)}</span></li>'
+    )
+
+
+def _next_after(trace: list[Json], i: int) -> str:
+    """What happened after a refused line: the fixed line in the same place, or the review list."""
+    bad = trace[i].get("args") or {}
+    for later in trace[i + 1 : i + 12]:
+        a = later.get("args") or {}
+        if (
+            later["ok"]
+            and later["tool"] == "add_item"
+            and (a.get("doc"), a.get("section"))
+            == (
+                bad.get("doc"),
+                bad.get("section"),
+            )
+        ):
+            return f"Fixed: &ldquo;{esc(a.get('text', ''))}&rdquo;"
+        if later["ok"] and later["tool"] == "send_to_review":
+            return f"Sent to the host's review list: &ldquo;{esc(a.get('text', ''))}&rdquo;"
+    return ""
+
+
+def _catches(trace: list[Json]) -> str:
+    rows = []
+    for i, e in enumerate(trace):
+        if not e["ok"]:
+            nxt = _next_after(trace, i)
+            rows.append(
+                f'<div class="catch"><b>{esc(TOOL_LABELS.get(e["tool"], e["tool"]))}</b> {_call_detail(e)}'
+                f'<div class="rule">Refused: {esc(e.get("error"))}</div>'
+                + (f'<div class="next">{nxt}</div>' if nxt else "")
+                + "</div>"
+            )
+    if not rows:
+        return "<p>No claim was refused in this run: every line had its evidence the first time.</p>"
+    return "".join(rows)
 
 
 def _rule(rule: Json | None) -> str:
@@ -202,6 +299,9 @@ def run_page(run: Path, record: Json, manifest: Manifest, rules: dict[str, Json]
         f"<tr><td>{labels[k]}</td><td>{quote['counts'][k]}</td><td>{quote['assumptions'][k]}</td></tr>" for k in labels
     )
     review = "".join(f'<div class="item">{esc(t)}</div>' for t in record.get("review", []))
+    trace = record.get("trace") or []
+    steps_used = max((int(e.get("step", 0)) for e in trace), default=0)
+    elapsed = max((float(e.get("elapsed", 0)) for e in trace), default=0.0)
     frame_list = [{"t": f["t"], "file": f["file"]} for f in manifest["frames"]]
     back_link = f'<a href="{esc(back)}">All properties</a>' if back else ""
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -212,6 +312,7 @@ walk-through, Muse Ember as the agent</span>{back_link}</header>
 <main class="layout"><div class="stats">{"".join(stats)}</div>
 <div class="viewer">{viewer}<div class="time" id="time" aria-live="polite">Click any time to see that moment</div></div>
 <div class="docs">
+<section><h2>Caught by the checks</h2>{_catches(trace)}</section>
 <section><h2>Permit and safety checklist</h2>{permit}</section>
 <section><h2>Escape plan</h2>{plain("escape")}</section>
 <section><h2>Listing pack</h2>{plain("listing")}</section>
@@ -219,6 +320,8 @@ walk-through, Muse Ember as the agent</span>{back_link}</header>
 <tr><th>Item</th><th>Count</th><th>Minutes each</th></tr>{rows}</table></div>
 <p>Estimated time per turnover: <b>{quote["minutes"]} minutes</b>.</p></section>
 {f"<section><h2>For the host to check</h2>{review}</section>" if review else ""}
+<section><h2>How Ember worked</h2><details open><summary>{len(trace)} tool calls in {steps_used} turns, \
+{elapsed:.0f} seconds</summary><ol class="calls">{"".join(_call(e) for e in trace)}</ol></details></section>
 </div></main>
 <footer>Each line was accepted only after code checked it: a cited frame where the item itself was seen, \
 or a rule quote found word for word in the section it names. The PDF version is pack.pdf in this folder.</footer>

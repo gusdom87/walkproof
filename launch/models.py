@@ -63,6 +63,17 @@ class CleanQuote(TypedDict):
     assumptions: dict[str, int]
 
 
+class TraceEntry(TypedDict):
+    step: int
+    tool: str
+    text: str  # one readable line: what Ember asked for and what the checks said
+    ok: bool
+    error: str | None
+    args: dict[str, Any]  # the arguments that matter for reading (doc, text, frames, topic, t, question...)
+    note: str | None  # the result in a few words: "3 found", the closer look's answer, "105 minutes"
+    elapsed: float  # seconds since the agent started
+
+
 class ToolResult(TypedDict):
     ok: NotRequired[bool]
     error: NotRequired[str]

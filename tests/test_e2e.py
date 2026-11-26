@@ -164,7 +164,7 @@ class EndToEnd(unittest.TestCase):
             self.assertIn(step, index)
         self.assertTrue((self.d / "run" / "walk.mp4").exists())
         record = json.loads((self.d / "run" / "docs.json").read_text())
-        self.assertEqual(set(record["step_costs"]), {"transcribe", "survey", "agent"})
+        self.assertEqual(set(record["step_costs"]), {"transcribe", "survey", "agent", "look"})
         self.assertAlmostEqual(sum(record["step_costs"].values()), record["cost_usd"], places=6)
 
     def test_sample_refuses_a_recording_that_does_not_replay(self):
@@ -262,6 +262,29 @@ class EndToEnd(unittest.TestCase):
         self.assertIn('href="run/index.html"', out.read_text())
         self.assertIn('<a href="../portfolio.html">All properties</a>', (self.d / "run" / "index.html").read_text())
 
+    def test_agent_timeline_catch_and_closer_look(self):
+        record = json.loads((self.d / "run" / "docs.json").read_text())
+        tools = [e["tool"] for e in record["trace"]]
+        self.assertIn("look_closer", tools)
+        look = next(e for e in record["trace"] if e["tool"] == "look_closer")
+        self.assertIn("Yes, a ceiling smoke alarm.", look["note"])
+        self.assertEqual(record["looks"], 1)
+        self.assertIn("look", record["step_costs"])  # a closer look is its own paid step
+        refused = [e for e in record["trace"] if not e["ok"]]
+        self.assertEqual(refused[0]["args"]["text"], "Dishwasher.")
+        page = (self.d / "run" / "index.html").read_text()
+        for want in (
+            "Caught by the checks",
+            "Sent to the host's review list: &ldquo;Dishwasher mentioned",
+            "How Ember worked",
+            "Looked closer at a frame",
+            "Refused: this line needs at least one frame",
+        ):
+            self.assertIn(want, page)
+        rows = (self.d / "run" / "trace.csv").read_text().splitlines()
+        self.assertEqual(rows[0], "seconds,turn,tool,verdict,call")
+        self.assertTrue(any(",add_item,refused," in r for r in rows))
+
     def test_trace_records_every_call_and_cost(self):
         lines = [json.loads(x) for x in (self.d / "ledger.jsonl").read_text().splitlines()]
         reserves = [x for x in lines if x["event"] == "reserve"]
@@ -293,11 +316,13 @@ class EndToEnd(unittest.TestCase):
             for x in (self.d / "ledger.jsonl").read_text().splitlines()[before:]
             if json.loads(x)["event"] == "reserve"
         ]
-        self.assertTrue(all(p.startswith("agent:") for p in new), new)  # no transcribe or survey again
+        self.assertTrue(all(p.startswith(("agent:", "look:")) for p in new), new)  # no transcribe or survey again
         second = json.loads((self.d / "run" / "docs.json").read_text())
         self.assertAlmostEqual(second["cost_usd"], first["cost_usd"], places=6)  # the pack's cost stays attributable
-        self.assertEqual(set(second["step_costs"]), {"transcribe", "survey", "agent"})
-        self.assertAlmostEqual(second["latest_run_usd"], second["step_costs"]["agent"], places=6)
+        self.assertEqual(set(second["step_costs"]), {"transcribe", "survey", "agent", "look"})
+        self.assertAlmostEqual(
+            second["latest_run_usd"], second["step_costs"]["agent"] + second["step_costs"]["look"], places=6
+        )
         self.assertAlmostEqual(
             second["spent_all_runs_usd"], first["spent_all_runs_usd"] + second["latest_run_usd"], places=6
         )
