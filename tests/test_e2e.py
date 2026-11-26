@@ -13,6 +13,7 @@ from tests.test_frames import make_video
 
 ROOT = Path(__file__).resolve().parent.parent
 PDFTOTEXT = shutil.which("pdftotext")
+PROPERTY = 'QC Unit: Upstairs "B" #2'  # YAML-hostile on purpose
 
 
 class EndToEnd(unittest.TestCase):
@@ -44,7 +45,7 @@ class EndToEnd(unittest.TestCase):
             "--rules",
             str(d / "rules.json"),
             "--property",
-            "Test Unit",
+            PROPERTY,
             "--out",
             str(d / "run"),
         )
@@ -87,6 +88,7 @@ class EndToEnd(unittest.TestCase):
         ).stdout
         text = " ".join(text.split())
         for want in (
+            PROPERTY,
             "Permit and safety checklist",
             "Not seen on the walk",
             "Met: seen on the walk",
@@ -126,7 +128,7 @@ class EndToEnd(unittest.TestCase):
             "--rules",
             str(self.d / "rules.json"),
             "--property",
-            "Test Unit",
+            PROPERTY,
             "--out",
             str(self.d / "run"),
         )

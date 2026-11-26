@@ -1,5 +1,6 @@
 """Turn the checked documents into one Markdown source, then a branded PDF with the kit in pdf/."""
 
+import json
 import os
 import re
 import shutil
@@ -52,11 +53,11 @@ def pack_markdown(
         "title: Launch Pack",
         "subtitle: Permit checklist, escape plan, listing pack and cleaning quote",
         "client: Comfi Stays",
-        f"property: {md(property_name)}",
+        f"property: {json.dumps(str(property_name))}",  # a quoted YAML string: colons, quotes and # are safe
         f"date: {(run_date or date.today()).isoformat()}",
         "prepared_by: Launch Agent on Muse Ember",
         "status: draft",
-        f"cover_art: {cover_art}",
+        f"cover_art: {json.dumps(str(cover_art))}",
         "cover_text: top",
         "---",
         "",
