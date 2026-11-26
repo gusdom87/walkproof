@@ -4,16 +4,31 @@ One walk-through of a rental, filmed on Ray-Ban Meta glasses, goes in. Muse Embe
 
 Entry for the Muse Ember Hackathon (Meta with Cerebral Valley). Nothing private (door codes, guest data, API keys) goes in this repo.
 
-## Run it
+## 1. Prerequisites
+- Python 3.12, run through [uv](https://docs.astral.sh/uv/)
+- [just](https://just.systems/), ffmpeg, Node.js 22 or newer
+- Google Chrome or Microsoft Edge (prints the PDF). Without either, run `npx playwright install chromium` in `pdf/` once.
+- Optional: poppler's `pdftotext`, for one test that reads the PDF back.
+
+## 2. Setup
+```
+just setup    # installs the PDF step's packages (npm ci in pdf/)
+```
+
+## 3. Test
+```
+just test     # offline: unit tests plus an end-to-end run against a fake Meta server that builds a real PDF
+```
+
+## 4. Run
+Live runs call Muse Ember and need `MODEL_API_KEY` and a reconciled spend ledger (see Cost and trace).
 ```
 just run-launch rules rules/sources/lockport-code.txt rules/sources/illinois-alarms.txt --out rules/lockport.json
 just run-launch walk <walk.mp4> --rules rules/lockport.json --property "<unit>" --out runs/<unit>
 ```
-`walk` samples the video (`launch/frames.py`), has Ember transcribe the narration and survey the frames (`launch/stages.py`), then runs the agent (`launch/agent.py`), where Ember fills the documents only through tools that check every claim against an observed frame or a real rule card. It renders one PDF (`launch/render.py`). Each step is cached in the run folder, so a re-run pays only for the agent.
-
-`just test` runs everything offline, including an end-to-end run against a fake Meta server (`tests/fake_meta.py`) that builds a real PDF.
+`walk` samples the video (`launch/frames.py`), has Ember transcribe the narration and survey the frames (`launch/stages.py`), then runs the agent (`launch/agent.py`), where Ember fills the documents only through tools that check every claim against an observed frame or a real rule card. It renders one branded PDF (`launch/render.py`, kit in `pdf/`). Each step is cached in the run folder, so a re-run pays only for the agent.
 
 ## Cost and trace
-`ember/client.py` sends every Muse Ember call, with reasoning effort `low` and a `max_output_tokens` cap. Before each call it works out the worst case and refuses if the total would pass `EMBER_CAP_USD` (default $8.00). Every call is written to a private ledger (`private/ledger.jsonl`, never committed); images and audio appear there as hash and size, never as bytes, and the key never appears. `just run spend` shows the total; `just run external <usd> <note>` records spend on the same Meta account made outside this client.
+`ember/client.py` sends every Muse Ember call, with reasoning effort `low` and a `max_output_tokens` cap. Before each call it has Meta count the request's input tokens, reserves the worst case and refuses if the total would pass `EMBER_CAP_USD` (at most $8.00). Live calls also need a reconciliation less than 72 hours old: compare Meta's usage page with `just run spend`, then record it with `just run reconcile <meta-usd> "<what the page showed>"`. Every call is written to a private ledger (`private/ledger.jsonl`, never committed); images and audio appear there as hash and size, never as bytes, and the key never appears. `just run external <usd> "<note>"` records spend on the same Meta account made outside this client.
 
 `just run export` builds the prompt and token trace from the private ledger into `private/trace-export.json` for review: every call's prompt (media as hash and size), model, output, usage and cost, with totals. Strings listed in `private/redact.txt` become `[redacted]`, and emails, phone numbers and possible codes are listed to check before the reviewed trace is published.
