@@ -201,3 +201,20 @@ class AgentTest(unittest.TestCase):
         )
         s = run(session(), respond=fake)
         self.assertEqual(s.refusals, 2)
+
+
+class DescribeCall(unittest.TestCase):
+    def test_one_readable_line(self):
+        from launch.agent import describe_call
+
+        line = describe_call(
+            "add_item",
+            {"doc": "permit", "section": "Smoke", "text": "x" * 100, "frames": [4.0], "rule_id": "R1", "status": "met"},
+            {"ok": False, "error": "nothing seen"},
+        )
+        self.assertTrue(line.startswith("add_item(doc='permit', section='Smoke', status='met', rule_id='R1'"))
+        self.assertIn("text='" + "x" * 67 + "...'", line)
+        self.assertTrue(line.endswith("-> REFUSED: nothing seen"))
+        self.assertEqual(
+            describe_call("find_rules", {"topic": "smoke"}, {"rules": [1, 2]}), "find_rules(topic='smoke') -> 2 found"
+        )

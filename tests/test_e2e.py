@@ -73,6 +73,16 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("2 rule cards kept, 0 dropped", self.rules.stdout)
         self.assertEqual(self.walk.returncode, 0, self.walk.stderr)
         self.assertIn("1 refusals fixed", self.walk.stdout)
+        for line in (
+            "frames: 7 kept",
+            "narration: 2 timestamped lines",
+            "survey: 7 observations",
+            "agent step 1: add_item(doc='listing'",
+            "REFUSED: this line needs at least one frame",
+            "agent step 1: clean_quote(",
+            "-> accepted",
+        ):
+            self.assertIn(line, self.walk.stdout)
 
     @unittest.skipUnless(PDFTOTEXT, "needs pdftotext (poppler) to read the PDF")
     def test_pdf_has_every_part(self):

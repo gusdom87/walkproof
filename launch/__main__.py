@@ -83,18 +83,31 @@ def run_walk(
     video: Path | None = None,
     cost_usd: float | None = None,
     step_costs: dict[str, float] | None = None,
+    quiet: bool = False,
 ) -> Path:
     """The whole pipeline for one property. Without a video the run folder must already hold manifest.json."""
+
+    def say(line: str) -> None:
+        if not quiet:
+            print(line, flush=True)
+
     out.mkdir(parents=True, exist_ok=True)
     if video is None and not (out / "manifest.json").is_file():
         raise FileNotFoundError(f"no video given and no frames in {out}")
     before, first_entry = client.spent(), client.ledger_size()
     manifest: Manifest = cached(out / "manifest.json", lambda: frames.sample(cast(Path, video), out))
+    say(
+        f"frames: {len(manifest['frames'])} kept from {manifest['duration']:.0f} s of video, "
+        f"{len(manifest['audio'])} audio chunk(s)"
+    )
     transcript: list[TranscriptLine] = cached(out / "transcript.json", lambda: stages.transcribe(out, manifest))
+    say(f"narration: {len(transcript)} timestamped lines")
     survey: Survey = cached(out / "survey.json", lambda: _survey(out, manifest, transcript))
+    say(f"survey: {len(survey['observations'])} observations ({survey['dropped']} dropped by the frame check)")
     rules = cast(list[RuleCard], json.loads(rules_file.read_text()))
     session = agent.Session(survey["observations"], rules, [f["t"] for f in manifest["frames"]])
-    agent.run(session)
+    say(f"agent: {len(rules)} rule cards; every tool call is checked")
+    agent.run(session, log=say)
     cost = client.spent() - before if cost_usd is None else cost_usd
     steps = client.costs_by_step(client._read()[first_entry:]) if cost_usd is None else dict(step_costs or {})
     record: dict[str, Any] = {
@@ -126,7 +139,7 @@ def run_walk(
 
 def cmd_walk(a: argparse.Namespace) -> None:
     video, rules_file = _need(a.video, "video"), _need(a.rules, "rules file")
-    run_walk(Path(a.out), rules_file, a.property, video=video)
+    run_walk(Path(a.out), rules_file, a.property, video=video, quiet=a.quiet)
 
 
 SAMPLE_FILES = ("manifest.json", "rules.json", "recording.jsonl", "sample.json")
@@ -150,6 +163,7 @@ def cmd_demo(a: argparse.Namespace) -> None:
         meta["property"],
         cost_usd=float(meta["cost_usd"]),
         step_costs=meta.get("step_costs"),
+        quiet=getattr(a, "quiet", False),
     )
 
 
@@ -167,7 +181,7 @@ def cmd_sample(a: argparse.Namespace) -> None:
     meta = {"property": record["property"], "cost_usd": record["cost_usd"], "step_costs": record.get("step_costs", {})}
     (dest / "sample.json").write_text(json.dumps(meta, indent=2))
     with tempfile.TemporaryDirectory() as check:  # prove the recording replays end to end
-        replay_args = argparse.Namespace(sample=str(dest), out=str(Path(check) / "run"))
+        replay_args = argparse.Namespace(sample=str(dest), out=str(Path(check) / "run"), quiet=True)
         try:
             cmd_demo(replay_args)
         except client.EmberError as e:
@@ -222,9 +236,11 @@ def main() -> None:
     w.add_argument("--rules", required=True)
     w.add_argument("--property", required=True)
     w.add_argument("--out", required=True)
+    w.add_argument("--quiet", action="store_true", help="only the final line")
     d = sub.add_parser("demo", help="replay the bundled sample end to end: no key, no network, no spend")
     d.add_argument("--sample", default="samples/demo")
     d.add_argument("--out", default="runs/demo")
+    d.add_argument("--quiet", action="store_true", help="only the final line")
     sm = sub.add_parser("sample", help="package a recorded live run as a replayable sample")
     sm.add_argument("run")
     sm.add_argument("--rules", required=True)

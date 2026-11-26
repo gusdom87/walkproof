@@ -8,7 +8,7 @@ can fix it. Whatever Ember gives up on goes to the review list.
 """
 
 import json
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import Any
 
 from ember import client
@@ -215,8 +215,32 @@ class Session:
         return {"ok": False, "error": why}
 
 
-def run(session: Session, *, respond: Respond = client.respond, max_steps: int = MAX_STEPS) -> Session:
-    """Drive Ember through the tools until it calls finish (or runs out of steps)."""
+def describe_call(name: str, args: dict[str, Any], result: Json) -> str:
+    """One readable line per tool call: what Ember asked for, and what the checks said."""
+    shown = {k: args[k] for k in ("doc", "section", "status", "rule_id", "topic", "kind", "room") if args.get(k)}
+    if "text" in args:
+        text = str(args["text"])
+        shown["text"] = text if len(text) <= 70 else text[:67] + "..."
+    if args.get("frames"):
+        shown["frames"] = args["frames"]
+    if name == "clean_quote":
+        shown = dict(args)
+    verdict = "accepted" if result.get("ok", True) else f"REFUSED: {result.get('error')}"
+    if name in ("find_rules", "find_observations"):
+        count = len(result.get("rules", result.get("observations", [])))
+        verdict = f"{count} found"
+    inner = ", ".join(f"{k}={v!r}" for k, v in shown.items())
+    return f"{name}({inner}) -> {verdict}"
+
+
+def run(
+    session: Session,
+    *,
+    respond: Respond = client.respond,
+    max_steps: int = MAX_STEPS,
+    log: Callable[[str], None] | None = None,
+) -> Session:
+    """Drive Ember through the tools until it calls finish (or runs out of steps). log gets one line per call."""
     context = json.dumps(
         {
             "rooms": sorted({o["room"] for o in session.obs}),
@@ -240,7 +264,10 @@ def run(session: Session, *, respond: Respond = client.respond, max_steps: int =
             except json.JSONDecodeError:
                 result = session._refuse("arguments were not valid JSON")
             else:
-                result = session.dispatch(c["name"], args if isinstance(args, dict) else {})
+                args = args if isinstance(args, dict) else {}
+                result = session.dispatch(c["name"], args)
+                if log:
+                    log(f"  agent step {step + 1}: {describe_call(c['name'], args, result)}")
             outputs.append({"type": "function_call_output", "call_id": c["call_id"], "output": json.dumps(result)})
         if session.done:
             break
