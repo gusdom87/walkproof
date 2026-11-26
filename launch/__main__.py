@@ -92,7 +92,7 @@ def cmd_walk(a: argparse.Namespace) -> None:
     if not session.done:
         raise AgentIncomplete(f"stopped before finishing ({session.refusals} refusals); see {out / 'docs.json'}")
     cost = client.spent() - before
-    pdf = render.build_pdf(session, out, property_name=a.property, cost_usd=cost)
+    pdf = render.build_pdf(session, out, manifest, property_name=a.property, cost_usd=cost)
     print(
         f"{len(manifest['frames'])} frames, {len(survey['observations'])} observations, "
         f"{session.refusals} refusals fixed, cost ${cost:.4f} -> {pdf}"

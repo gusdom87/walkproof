@@ -89,6 +89,7 @@ class EndToEnd(unittest.TestCase):
         text = " ".join(text.split())
         for want in (
             PROPERTY,
+            "Frames cited above",
             "MUSE EMBER LAUNCH AGENT",
             "Permit and safety checklist",
             "Not seen on the walk",
@@ -103,6 +104,14 @@ class EndToEnd(unittest.TestCase):
             self.assertIn(want, text)
         self.assertNotIn("HANDOVER GUIDE", text)
         self.assertNotIn("Dishwasher.", text.replace("Dishwasher mentioned", ""))  # the refused claim never lands
+
+    def test_pack_has_evidence_thumbnails_per_document(self):
+        pack = (self.d / "run" / "pack.md").read_text()
+        self.assertEqual(pack.count("| Frames cited above |"), 3)  # permit, escape, listing
+        thumbs = sorted(p.name for p in (self.d / "run" / "evidence").glob("*.jpg"))
+        self.assertEqual(len(thumbs), 4)  # smoke alarm, exit, extinguisher, bed
+        for name in thumbs:
+            self.assertIn(f"evidence/{name}", pack)
 
     def test_trace_records_every_call_and_cost(self):
         lines = [json.loads(x) for x in (self.d / "ledger.jsonl").read_text().splitlines()]

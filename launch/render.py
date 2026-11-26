@@ -9,11 +9,14 @@ from datetime import date
 from pathlib import Path
 
 from launch.agent import Session
-from launch.models import DocItem
+from launch.models import DocItem, Manifest
 
 ROOT = Path(__file__).resolve().parent.parent
 PDF_KIT = ROOT / "pdf"
 BRAND = PDF_KIT / "brand" / "comfi-stays" / "brand.yml"
+FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
+EVIDENCE_COLS = 4
+EVIDENCE_MAX = 16
 COVER_ART = PDF_KIT / "brand" / "comfi-stays" / "cover-art.png"
 STATUS_HEAD = {
     "met": "Met: seen on the walk",
@@ -51,7 +54,10 @@ def pack_markdown(
     cost_usd: float,
     run_date: date | None = None,
     cover_art: str | Path = COVER_ART,
+    evidence: dict[str, list[tuple[str, float]]] | None = None,
 ) -> str:
+    """The pack as kit Markdown. evidence: per document, (thumbnail path, frame time) for its cited frames."""
+    evidence = evidence or {}
     if session.quote is None:
         raise ValueError("the pack needs a finished session (no cleaning quote yet)")
     quote = session.quote
@@ -96,12 +102,15 @@ def pack_markdown(
                 f"  Rule: {md(r['requirement'])}. “{md(r['quote'])}” ({md(r['source'])} {md(r.get('section', ''))})"
             )
         lines.append("")
+    lines += evidence_table(evidence.get("permit", []))
     lines += ["## Escape plan", ""]
     for section, items in by_section(session.docs["escape"]).items():
         lines += [f"### {md(section)}", ""] + [f"- {md(i['text'])}{seen(i['frames'])}" for i in items] + [""]
+    lines += evidence_table(evidence.get("escape", []))
     lines += ["## Listing pack", ""]
     for section, items in by_section(session.docs["listing"]).items():
         lines += [f"### {md(section)}", ""] + [f"- {md(i['text'])}{seen(i['frames'])}" for i in items] + [""]
+    lines += evidence_table(evidence.get("listing", []))
     q = quote
     lines += [
         "## Cleaning quote",
@@ -135,7 +144,60 @@ class PdfError(RuntimeError):
     pass
 
 
-def build_pdf(session: Session, out_dir: str | Path, *, property_name: str, cost_usd: float) -> Path:
+def evidence_table(frames: list[tuple[str, float]]) -> list[str]:
+    """A grid of the frames a document cites, each captioned with its time (the kit's image title)."""
+    if not frames:
+        return []
+    shown = frames[:EVIDENCE_MAX]
+    lines = ["| Frames cited above |" + " |" * (EVIDENCE_COLS - 1), "|" + "---|" * EVIDENCE_COLS]
+    for i in range(0, len(shown), EVIDENCE_COLS):
+        row = [f'![frame at {clock(t)}]({path} "{clock(t)}")' for path, t in shown[i : i + EVIDENCE_COLS]]
+        row += [" "] * (EVIDENCE_COLS - len(row))
+        lines.append("| " + " | ".join(row) + " |")
+    if len(frames) > len(shown):
+        lines += ["", f"*{len(frames) - len(shown)} more frames are cited; the demo page shows them all.*"]
+    return [*lines, ""]
+
+
+def make_evidence(session: Session, out: Path, manifest: Manifest) -> dict[str, list[tuple[str, float]]]:
+    """Thumbnails of every cited frame (made once), grouped by document, in time order."""
+    files = {f["t"]: f["file"] for f in manifest["frames"]}
+    folder = out / "evidence"
+    folder.mkdir(exist_ok=True)
+    result: dict[str, list[tuple[str, float]]] = {}
+    for doc, items in session.docs.items():
+        times = sorted({t for item in items for t in item["frames"] if t in files})
+        for t in times:
+            thumb = folder / Path(files[t]).name
+            if not thumb.exists():
+                run = subprocess.run(
+                    [
+                        FFMPEG,
+                        "-hide_banner",
+                        "-loglevel",
+                        "error",
+                        "-y",
+                        "-i",
+                        str(out / files[t]),
+                        "-vf",
+                        "scale=360:-2",
+                        "-q:v",
+                        "5",
+                        str(thumb),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if run.returncode != 0:
+                    raise PdfError(f"could not make an evidence thumbnail: {run.stderr.strip()[-300:]}")
+        result[doc] = [(f"evidence/{Path(files[t]).name}", t) for t in times]
+    return result
+
+
+def build_pdf(
+    session: Session, out_dir: str | Path, manifest: Manifest, *, property_name: str, cost_usd: float
+) -> Path:
     """Write pack.md beside the run and print pack.pdf with the vendored kit (needs Node 22 and `just setup`)."""
     out = Path(out_dir)
     node = os.environ.get("NODE") or shutil.which("node")
@@ -145,7 +207,10 @@ def build_pdf(session: Session, out_dir: str | Path, *, property_name: str, cost
         raise PdfError("the PDF kit's packages are missing: run `just setup` (npm ci --prefix pdf)")
     src, pdf = out / "pack.md", out / "pack.pdf"
     cover = os.path.relpath(COVER_ART, out)
-    src.write_text(pack_markdown(session, property_name=property_name, cost_usd=cost_usd, cover_art=cover))
+    evidence = make_evidence(session, out, manifest)
+    src.write_text(
+        pack_markdown(session, property_name=property_name, cost_usd=cost_usd, cover_art=cover, evidence=evidence)
+    )
     run = subprocess.run(
         [
             node,
