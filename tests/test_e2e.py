@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -11,6 +12,7 @@ from tests import fake_meta
 from tests.test_frames import make_video
 
 ROOT = Path(__file__).resolve().parent.parent
+PDFTOTEXT = shutil.which("pdftotext")
 
 
 class EndToEnd(unittest.TestCase):
@@ -70,10 +72,11 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(self.walk.returncode, 0, self.walk.stderr)
         self.assertIn("1 refusals fixed", self.walk.stdout)
 
+    @unittest.skipUnless(PDFTOTEXT, "needs pdftotext (poppler) to read the PDF")
     def test_pdf_has_every_part(self):
         text = subprocess.run(
             [
-                "/opt/homebrew/bin/pdftotext",
+                PDFTOTEXT,
                 "-layout",
                 str(self.d / "run" / "pack.pdf"),
                 "-",

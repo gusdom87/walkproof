@@ -8,11 +8,12 @@ Ember only ever sees what this keeps, so it is where the cost is controlled:
 
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
-FFMPEG = "/opt/homebrew/bin/ffmpeg"
-FFPROBE = "/opt/homebrew/bin/ffprobe"
+FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
+FFPROBE = shutil.which("ffprobe") or "ffprobe"
 
 
 def duration(video):
