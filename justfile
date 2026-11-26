@@ -18,8 +18,8 @@ test:
 
 # Everything CI runs: lint, format check, type check, tests
 ci:
-    uv run ruff check ember launch tests
-    uv run ruff format --check ember launch tests
+    uv run ruff check ember launch tests tools
+    uv run ruff format --check ember launch tests tools
     uv run pyright
     {{PY}} -m unittest discover -s tests -t .
 
@@ -30,6 +30,10 @@ demo:
 # A live walk for one unit, always recorded for replay: just walk video.mp4 unit-2 "Unit 2"
 walk video name property:
     EMBER_RECORD=private/recordings/{{name}}.jsonl {{PY}} -m launch walk "$1" --rules rules/lockport.json --property "$3" --out runs/{{name}}
+
+# Sample demo pages from test data, served with video seeking: http://127.0.0.1:8765/
+preview:
+    {{PY}} tools/preview.py
 
 # Spend ledger: just run spend | reconcile <meta-usd> "<note>" | external <usd> "<note>" | export
 run *args:
