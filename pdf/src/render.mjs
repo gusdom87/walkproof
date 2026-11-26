@@ -434,9 +434,16 @@ function fontFaces(brand) {
 }
 
 // Text colour for words on the primary colour: white, or the brand's text colour when the primary is pale.
+// WCAG relative luminance and contrast ratio of two hex colours.
+const luminance = (hex) => hexRgb(hex).split(',').map((c) => c / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
+
+// Text or marks drawn on the accent fill: white or the primary colour, whichever reads better on it.
+function onAccent(accent, primary) {
+  return contrast('#ffffff', accent) >= contrast(primary, accent) ? '#ffffff' : primary;
+}
+
 function onColour(primary, text) {
-  const lum = (hex) => hexRgb(hex).split(',').map((c) => c / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
-  const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
   return contrast('#ffffff', primary) >= contrast(text, primary) ? '255,255,255' : hexRgb(text);
 }
 
@@ -502,7 +509,7 @@ export function renderDocument(text, file, brand) {
   const marginBox = `font-family:${cssString(f.body.family)},sans-serif;font-size:8pt;color:${c.muted};`;
   const css = `${fontFaces(brand)}
 :root{--primary:${c.primary};--accent:${c.accent};--text:${c.text};--muted:${c.muted};--surface:${c.surface};--risk:${c.risk};
---font-heading:${cssString(f.heading.family)},sans-serif;--font-display:${cssString(f.display.family)},${cssString(f.heading.family)},serif;--display-weight:${f.display.weight};--primary-rgb:${hexRgb(c.primary)};--on-primary:${onColour(c.primary, c.text)};--font-body:${cssString(f.body.family)},sans-serif;--font-mono:${cssString(f.mono.family)},monospace;}
+--font-heading:${cssString(f.heading.family)},sans-serif;--font-display:${cssString(f.display.family)},${cssString(f.heading.family)},serif;--display-weight:${f.display.weight};--primary-rgb:${hexRgb(c.primary)};--on-primary:${onColour(c.primary, c.text)};--on-accent:${onAccent(c.accent, c.primary)};--font-body:${cssString(f.body.family)},sans-serif;--font-mono:${cssString(f.mono.family)},monospace;}
 @page{size:Letter;margin:0.85in 0.8in 0.8in;
   @top-left{content:${cssString(firm)};${marginBox}vertical-align:bottom;padding-bottom:10pt;}
   @top-right{content:${cssString(meta.title)};${marginBox}vertical-align:bottom;padding-bottom:10pt;}
