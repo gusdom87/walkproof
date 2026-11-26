@@ -82,9 +82,7 @@ def cmd_walk(a):
             f"agent stopped before finishing ({session.refusals} refusals); see {out / 'docs.json'}"
         )
     cost = client.spent() - before
-    pdf = render.build_pdf(
-        render.pack_markdown(session, property_name=a.property, cost_usd=cost), out
-    )
+    pdf = render.build_pdf(session, out, property_name=a.property, cost_usd=cost)
     print(
         f"{len(manifest['frames'])} frames, {len(survey['observations'])} observations, "
         f"{session.refusals} refusals fixed, cost ${cost:.4f} -> {pdf}"

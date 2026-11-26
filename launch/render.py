@@ -1,11 +1,16 @@
-"""Turn the checked documents into one Markdown source for the client-docs kit, then a PDF."""
+"""Turn the checked documents into one Markdown source, then a branded PDF with the kit in pdf/."""
 
+import os
 import re
+import shutil
 import subprocess
 from datetime import date
 from pathlib import Path
 
-CLIENT_DOC = "/Users/gusopenclaw/OpenBot/Shared/fleet-tools/bin/client-doc"
+ROOT = Path(__file__).resolve().parent.parent
+PDF_KIT = ROOT / "pdf"
+BRAND = PDF_KIT / "brand" / "comfi-stays" / "brand.yml"
+COVER_ART = PDF_KIT / "brand" / "comfi-stays" / "cover-art.png"
 STATUS_HEAD = {
     "met": "Met: seen on the walk",
     "to_do": "To do before inspection",
@@ -37,7 +42,9 @@ def by_section(items):
     return out
 
 
-def pack_markdown(session, *, property_name, cost_usd, run_date=None):
+def pack_markdown(
+    session, *, property_name, cost_usd, run_date=None, cover_art=COVER_ART
+):
     rules = session.rules
     lines = [
         "---",
@@ -49,6 +56,8 @@ def pack_markdown(session, *, property_name, cost_usd, run_date=None):
         f"date: {(run_date or date.today()).isoformat()}",
         "prepared_by: Launch Agent on Muse Ember",
         "status: draft",
+        f"cover_art: {cover_art}",
+        "cover_text: top",
         "---",
         "",
         "## How this was made",
@@ -123,18 +132,44 @@ def pack_markdown(session, *, property_name, cost_usd, run_date=None):
     return "\n".join(lines)
 
 
-def build_pdf(markdown, out_dir):
+class PdfError(RuntimeError):
+    pass
+
+
+def build_pdf(session, out_dir, *, property_name, cost_usd):
+    """Write pack.md beside the run and print pack.pdf with the vendored kit (needs Node 22 and `just setup`)."""
     out = Path(out_dir)
+    node = os.environ.get("NODE") or shutil.which("node")
+    if not node:
+        raise PdfError(
+            "Node.js 22 or newer is needed for the PDF step: install it, then run `just setup`"
+        )
+    if not (PDF_KIT / "node_modules").is_dir():
+        raise PdfError(
+            "the PDF kit's packages are missing: run `just setup` (npm ci --prefix pdf)"
+        )
     src, pdf = out / "pack.md", out / "pack.pdf"
-    src.write_text(markdown)
+    cover = os.path.relpath(COVER_ART, out)
+    src.write_text(
+        pack_markdown(
+            session, property_name=property_name, cost_usd=cost_usd, cover_art=cover
+        )
+    )
     run = subprocess.run(
-        [CLIENT_DOC, "build", str(src), "-o", str(pdf)],
+        [
+            node,
+            str(PDF_KIT / "src" / "cli.mjs"),
+            "build",
+            str(src),
+            "-o",
+            str(pdf),
+            "--brand",
+            str(BRAND),
+        ],
         capture_output=True,
         text=True,
         check=False,
     )
     if run.returncode != 0:
-        raise RuntimeError(
-            f"client-doc failed: {run.stderr.strip() or run.stdout.strip()}"
-        )
+        raise PdfError(f"PDF step failed: {run.stderr.strip() or run.stdout.strip()}")
     return pdf

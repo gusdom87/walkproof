@@ -1,0 +1,21 @@
+# Built-in neutral look, used when no brand file is found.
+# The built-in neutral look. Pass another brand file with --brand to brand the documents.
+name: ""            # business name on the cover and in the header; empty = use the document's prepared_by
+logo: ""            # path to an SVG or PNG, relative to this file; empty = no logo
+colors:
+  primary: "#1F2A44"  # cover band, headings, table headers
+  accent: "#2F6F73"   # rules, key-finding callouts, highlights
+  text: "#1E2430"
+  muted: "#5B6475"
+  surface: "#F3F5F8"  # light fills behind callouts and cards
+  risk: "#A4461E"     # risk callouts
+fonts:
+  heading:
+    family: Montserrat
+    files: ["Montserrat-SemiBold.ttf", "Montserrat-Bold.ttf"]  # bare names: beside this file, else the kit's fonts folder
+  body:
+    family: Inter
+    files: ["Inter-Regular.ttf", "Inter-SemiBold.ttf", "Inter-Bold.ttf", "Inter-Italic.ttf", "Inter-SemiBoldItalic.ttf"]
+  mono:
+    family: Menlo     # no files = use the font installed on this Mac
+    files: []
