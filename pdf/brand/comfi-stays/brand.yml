@@ -1,6 +1,6 @@
 # Comfi Stays brand for client documents (from Gus's Muse brand standard, 2026-11-25).
 name: "Comfi Stays"
-logo: "logo.png"   # Comfi Stays wordmark, transparent (from Milo, 2026-11-25)
+logo: "logo.png"   # Comfi Stays wordmark, transparent
 colors:
   primary: "#101E3C"  # deep navy: cover band, headings, table headers
   accent: "#C7924B"   # amber: rules, key-finding callouts, highlights
