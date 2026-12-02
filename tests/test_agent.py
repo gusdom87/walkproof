@@ -153,6 +153,20 @@ class AgentTest(unittest.TestCase):
         self.assertIn('"observed": 1', r["error"])
         self.assertIsNone(s.quote)
 
+    def test_clean_quote_counts_each_physical_bed_once(self):
+        # The same bed seen in three frames is one bed, not three; more beds than sightings is refused.
+        s = session()
+        s.obs += [
+            {"t": 4.0, "room": "Bedroom 1", "kind": "bed", "label": "made bed with pillows"},
+            {"t": 6.0, "room": "Bedroom 1", "kind": "bed", "label": "bed partly visible"},
+        ]
+        ok = s.clean_quote(bedrooms=1, beds=1, bathrooms=1, kitchens=1)
+        self.assertTrue(ok["ok"], ok)
+        self.assertEqual(s.quote["counts"]["bed"], 1)
+        refused = session().clean_quote(bedrooms=1, beds=5, bathrooms=1, kitchens=1)
+        self.assertFalse(refused["ok"])
+        self.assertIn("allowed", refused["error"])
+
     def test_finish_refused_until_complete(self):
         s = session()
         self.assertFalse(s.finish()["ok"])
@@ -280,6 +294,19 @@ class EvidenceRelevance(unittest.TestCase):
         self.assertTrue(
             self.s.add_item("permit", "Tax", "File monthly returns.", [], rule_id="T", status="paperwork")["ok"]
         )
+
+    def test_owner_duty_rules_are_never_met_by_a_frame_of_an_alarm(self):
+        self.s.rules["D"] = {
+            "id": "D",
+            "source": "x",
+            "topic": "Smoke alarms - owner responsibility",
+            "section": "s",
+            "requirement": "The owner must supply and install all required smoke detectors.",
+            "quote": "q",
+        }
+        r = self.s.add_item("permit", "Smoke", "Owner installs detectors.", [6.0], rule_id="D", status="met")
+        self.assertFalse(r["ok"])
+        self.assertIn("not something a walk can show", r["error"])
 
     def test_escape_lines_need_an_exit_or_safety_item(self):
         self.assertFalse(self.s.add_item("escape", "Bedroom", "Bed by the door.", [12.0])["ok"])

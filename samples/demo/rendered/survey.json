@@ -1,0 +1,1319 @@
+{
+  "observations": [
+    {
+      "t": 0.0,
+      "room": "unit 2S entry",
+      "kind": "exit",
+      "label": "grey paneled entry door"
+    },
+    {
+      "t": 2.03,
+      "room": "unit 2S entry",
+      "kind": "other",
+      "label": "unit numbers 2S on door"
+    },
+    {
+      "t": 4.06,
+      "room": "unit 2S entry",
+      "kind": "exit",
+      "label": "open doorway into unit"
+    },
+    {
+      "t": 6.11,
+      "room": "hallway",
+      "kind": "amenity",
+      "label": "standing fan in closet"
+    },
+    {
+      "t": 6.11,
+      "room": "hallway",
+      "kind": "bed",
+      "label": "bed partly visible through doorway"
+    },
+    {
+      "t": 8.12,
+      "room": "bathroom",
+      "kind": "bathroom",
+      "label": "bathroom"
+    },
+    {
+      "t": 8.12,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "bathtub"
+    },
+    {
+      "t": 8.12,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "folded towel on tub edge"
+    },
+    {
+      "t": 8.12,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "toiletry bottle in tub niche"
+    },
+    {
+      "t": 8.12,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "toilet partly visible"
+    },
+    {
+      "t": 10.14,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "toilet"
+    },
+    {
+      "t": 10.14,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "bathtub"
+    },
+    {
+      "t": 10.14,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "three toiletry bottles in shower niche"
+    },
+    {
+      "t": 10.14,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "sink vanity partly visible"
+    },
+    {
+      "t": 12.15,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "bathtub"
+    },
+    {
+      "t": 12.15,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "three toiletry bottles in shower niche"
+    },
+    {
+      "t": 12.15,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "folded towel on tub edge"
+    },
+    {
+      "t": 14.18,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "bathtub and shower"
+    },
+    {
+      "t": 14.18,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "shower head"
+    },
+    {
+      "t": 14.18,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "shampoo, conditioner and body soap bottles in niche"
+    },
+    {
+      "t": 16.21,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "sink vanity and mirror"
+    },
+    {
+      "t": 16.21,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "shower curtain"
+    },
+    {
+      "t": 16.21,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "bathtub"
+    },
+    {
+      "t": 18.24,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "toilet"
+    },
+    {
+      "t": 18.24,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "sink vanity"
+    },
+    {
+      "t": 18.24,
+      "room": "bathroom",
+      "kind": "other",
+      "label": "wall electrical outlet and switch"
+    },
+    {
+      "t": 20.27,
+      "room": "bathroom",
+      "kind": "bathroom",
+      "label": "bathtub with shower and shower curtain"
+    },
+    {
+      "t": 20.27,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "shampoo, conditioner and body wash bottles in tub niche"
+    },
+    {
+      "t": 20.27,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "sink vanity with faucet"
+    },
+    {
+      "t": 20.27,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "toilet partially visible"
+    },
+    {
+      "t": 22.3,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "labelled shampoo, conditioner and body wash bottles"
+    },
+    {
+      "t": 22.3,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "folded towel on bathtub edge"
+    },
+    {
+      "t": 30.44,
+      "room": "bathroom",
+      "kind": "exit",
+      "label": "bathroom door"
+    },
+    {
+      "t": 32.44,
+      "room": "pantry",
+      "kind": "other",
+      "label": "pantry shelves"
+    },
+    {
+      "t": 32.44,
+      "room": "pantry",
+      "kind": "appliance",
+      "label": "stand-up fan"
+    },
+    {
+      "t": 34.46,
+      "room": "pantry",
+      "kind": "amenity",
+      "label": "ironing board with patterned cover"
+    },
+    {
+      "t": 38.51,
+      "room": "pantry",
+      "kind": "appliance",
+      "label": "stand-up fan"
+    },
+    {
+      "t": 40.53,
+      "room": "bedroom",
+      "kind": "other",
+      "label": "dark wood wall shelves"
+    },
+    {
+      "t": 42.56,
+      "room": "bedroom",
+      "kind": "other",
+      "label": "dark wood wall shelves"
+    },
+    {
+      "t": 44.59,
+      "room": "bedroom",
+      "kind": "bedroom",
+      "label": "bedroom"
+    },
+    {
+      "t": 44.59,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "made bed with pillows and linens"
+    },
+    {
+      "t": 44.59,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "desk with chair"
+    },
+    {
+      "t": 44.59,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "leaning floor mirror"
+    },
+    {
+      "t": 44.59,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "rolled towels on bed"
+    },
+    {
+      "t": 46.62,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "made bed with linens and pillows"
+    },
+    {
+      "t": 46.62,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "desk with chair"
+    },
+    {
+      "t": 46.62,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "leaning floor mirror"
+    },
+    {
+      "t": 46.62,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "rolled towels on bed"
+    },
+    {
+      "t": 48.65,
+      "room": "bedroom",
+      "kind": "appliance",
+      "label": "window air conditioner unit"
+    },
+    {
+      "t": 48.65,
+      "room": "bedroom",
+      "kind": "appliance",
+      "label": "baseboard heater cover under window"
+    },
+    {
+      "t": 48.65,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "foot of made bed with rolled towels"
+    },
+    {
+      "t": 50.68,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "wall-mounted flat-screen TV"
+    },
+    {
+      "t": 50.68,
+      "room": "bedroom",
+      "kind": "appliance",
+      "label": "baseboard heater cover"
+    },
+    {
+      "t": 50.68,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "partial made bed"
+    },
+    {
+      "t": 52.72,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "wall-mounted flat-screen TV"
+    },
+    {
+      "t": 54.75,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "wall-mounted flat-screen TV"
+    },
+    {
+      "t": 56.78,
+      "room": "bedroom",
+      "kind": "appliance",
+      "label": "window air conditioner unit"
+    },
+    {
+      "t": 56.78,
+      "room": "bedroom",
+      "kind": "appliance",
+      "label": "baseboard heater cover under window"
+    },
+    {
+      "t": 56.78,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "wall-mounted flat-screen TV"
+    },
+    {
+      "t": 56.78,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "foot of made bed with rolled towels"
+    },
+    {
+      "t": 58.81,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "made bed with pillows and linens"
+    },
+    {
+      "t": 58.81,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "desk with chair"
+    },
+    {
+      "t": 58.81,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "leaning floor mirror"
+    },
+    {
+      "t": 60.85,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "king bed with pillows and bedding"
+    },
+    {
+      "t": 60.85,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "work desk with chair"
+    },
+    {
+      "t": 62.88,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "king bed with pillows and bedding"
+    },
+    {
+      "t": 62.88,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "work desk with chair"
+    },
+    {
+      "t": 64.91,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "king bed with bedding"
+    },
+    {
+      "t": 64.91,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "work desk with chair"
+    },
+    {
+      "t": 66.94,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "king bed with bedding"
+    },
+    {
+      "t": 66.94,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "work desk with chair"
+    },
+    {
+      "t": 66.94,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "tall floor mirror"
+    },
+    {
+      "t": 68.98,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "king bed with folded towels"
+    },
+    {
+      "t": 68.98,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "tall floor mirror"
+    },
+    {
+      "t": 68.98,
+      "room": "bedroom",
+      "kind": "appliance",
+      "label": "window AC unit"
+    },
+    {
+      "t": 68.98,
+      "room": "bedroom",
+      "kind": "appliance",
+      "label": "wall radiator heater under window"
+    },
+    {
+      "t": 71.01,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "king bed with folded towels"
+    },
+    {
+      "t": 71.01,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "tall floor mirror"
+    },
+    {
+      "t": 71.01,
+      "room": "bedroom",
+      "kind": "appliance",
+      "label": "window AC unit"
+    },
+    {
+      "t": 71.01,
+      "room": "bedroom",
+      "kind": "appliance",
+      "label": "wall radiator heater under window"
+    },
+    {
+      "t": 73.04,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "king bed with bedding"
+    },
+    {
+      "t": 73.04,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "work desk with chair"
+    },
+    {
+      "t": 73.04,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "tall floor mirror"
+    },
+    {
+      "t": 75.08,
+      "room": "bedroom",
+      "kind": "bed",
+      "label": "king bed with folded towels"
+    },
+    {
+      "t": 75.08,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "tall floor mirror"
+    },
+    {
+      "t": 75.08,
+      "room": "bedroom",
+      "kind": "appliance",
+      "label": "window AC unit"
+    },
+    {
+      "t": 75.08,
+      "room": "bedroom",
+      "kind": "appliance",
+      "label": "wall radiator heater under window"
+    },
+    {
+      "t": 77.08,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "wall-mounted TV"
+    },
+    {
+      "t": 77.08,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "open closet with dresser and hangers"
+    },
+    {
+      "t": 79.11,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "closet with dresser, shelf and hangers"
+    },
+    {
+      "t": 81.14,
+      "room": "closet",
+      "kind": "amenity",
+      "label": "closet with hanging rod, hangers, shelf and three-drawer dresser"
+    },
+    {
+      "t": 83.17,
+      "room": "closet",
+      "kind": "amenity",
+      "label": "dark mirror reflection of closet hanger and dresser"
+    },
+    {
+      "t": 85.19,
+      "room": "entry",
+      "kind": "exit",
+      "label": "black entry/exit door with lock"
+    },
+    {
+      "t": 85.19,
+      "room": "kitchen",
+      "kind": "kitchen",
+      "label": "kitchen island with counter stools, sink visible in background"
+    },
+    {
+      "t": 87.19,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "stainless steel top-freezer refrigerator"
+    },
+    {
+      "t": 87.19,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "dining island table with two counter stools"
+    },
+    {
+      "t": 87.19,
+      "room": "kitchen",
+      "kind": "hazard",
+      "label": "white baseboard radiator heater under windows"
+    },
+    {
+      "t": 89.23,
+      "room": "kitchen",
+      "kind": "hazard",
+      "label": "white baseboard radiator heater under windows"
+    },
+    {
+      "t": 89.23,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "coffee maker on shelving unit"
+    },
+    {
+      "t": 89.23,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "microwave on shelving unit"
+    },
+    {
+      "t": 89.23,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "countertop water dispenser with large water jug"
+    },
+    {
+      "t": 91.25,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "countertop water dispenser with Ice Mountain water jug"
+    },
+    {
+      "t": 91.25,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "coffee maker and microwave on storage shelf"
+    },
+    {
+      "t": 91.25,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "stainless steel trash can"
+    },
+    {
+      "t": 93.26,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "countertop water dispenser with Ice Mountain water jug"
+    },
+    {
+      "t": 93.26,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "coffee maker and microwave on storage shelf"
+    },
+    {
+      "t": 95.29,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "coffee maker with carafe and single-serve brewer"
+    },
+    {
+      "t": 95.29,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "microwave showing 0:11"
+    },
+    {
+      "t": 95.29,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "mugs and potted plant on top shelf"
+    },
+    {
+      "t": 97.31,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "countertop water dispenser with Ice Mountain water jug"
+    },
+    {
+      "t": 97.31,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "coffee maker on storage shelf"
+    },
+    {
+      "t": 99.35,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "coffee maker with carafe and single-serve brewer"
+    },
+    {
+      "t": 99.35,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "microwave showing 0:11"
+    },
+    {
+      "t": 99.35,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "K-cup carousel, mugs, coffee filters and bowl on coffee station"
+    },
+    {
+      "t": 99.35,
+      "room": "kitchen",
+      "kind": "other",
+      "label": "electrical outlets with plugged-in cord and red indicator light on coffee station"
+    },
+    {
+      "t": 101.38,
+      "room": "kitchen",
+      "kind": "kitchen",
+      "label": "kitchen"
+    },
+    {
+      "t": 101.38,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "coffee maker and single-serve brewer"
+    },
+    {
+      "t": 101.38,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "microwave"
+    },
+    {
+      "t": 101.38,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "guest coffee station with pods, mugs and filters"
+    },
+    {
+      "t": 103.41,
+      "room": "kitchen",
+      "kind": "kitchen",
+      "label": "kitchen"
+    },
+    {
+      "t": 103.41,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "coffee maker and single-serve brewer"
+    },
+    {
+      "t": 103.41,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "microwave"
+    },
+    {
+      "t": 105.45,
+      "room": "kitchen",
+      "kind": "kitchen",
+      "label": "kitchen"
+    },
+    {
+      "t": 105.45,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "coffee maker and single-serve brewer"
+    },
+    {
+      "t": 105.45,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "microwave"
+    },
+    {
+      "t": 107.48,
+      "room": "kitchen",
+      "kind": "kitchen",
+      "label": "kitchen"
+    },
+    {
+      "t": 107.48,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "coffee maker and single-serve brewer"
+    },
+    {
+      "t": 107.48,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "microwave"
+    },
+    {
+      "t": 109.51,
+      "room": "kitchen",
+      "kind": "kitchen",
+      "label": "kitchen"
+    },
+    {
+      "t": 109.51,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "coffee maker and single-serve brewer"
+    },
+    {
+      "t": 109.51,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "microwave"
+    },
+    {
+      "t": 111.54,
+      "room": "kitchen",
+      "kind": "kitchen",
+      "label": "kitchen"
+    },
+    {
+      "t": 111.54,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "coffee maker and single-serve brewer"
+    },
+    {
+      "t": 111.54,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "microwave"
+    },
+    {
+      "t": 111.54,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "guest coffee station with pods, mugs and filters"
+    },
+    {
+      "t": 113.58,
+      "room": "kitchen",
+      "kind": "other",
+      "label": "window overlooking street"
+    },
+    {
+      "t": 115.61,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "stainless steel top-freezer refrigerator"
+    },
+    {
+      "t": 115.61,
+      "room": "kitchen",
+      "kind": "hazard",
+      "label": "knife block with knives on counter"
+    },
+    {
+      "t": 117.64,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "kitchen sink with faucet and sponge"
+    },
+    {
+      "t": 119.68,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "stove cooktop partially visible"
+    },
+    {
+      "t": 119.68,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "kitchen sink and utensil holder"
+    },
+    {
+      "t": 119.68,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "paper towel holder on counter"
+    },
+    {
+      "t": 121.71,
+      "room": "kitchen",
+      "kind": "kitchen",
+      "label": "kitchen island with open shelves"
+    },
+    {
+      "t": 121.71,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "snack basket with Doritos and potted plant on island"
+    },
+    {
+      "t": 123.74,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "plates, bowls, pots, pans and baking trays on island shelves"
+    },
+    {
+      "t": 123.74,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "cutting boards stored on lower island shelf"
+    },
+    {
+      "t": 125.77,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "kitchen island with open shelves"
+    },
+    {
+      "t": 125.77,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "plates, bowls, pots, pans and baking trays on island shelves"
+    },
+    {
+      "t": 127.81,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "kitchen island with open shelves"
+    },
+    {
+      "t": 127.81,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "plates, bowls, pots, pans and baking trays on island shelves"
+    },
+    {
+      "t": 127.81,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "cutting boards stored on lower island shelf"
+    },
+    {
+      "t": 129.84,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "kitchen island with open shelves"
+    },
+    {
+      "t": 129.84,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "plates, bowls, pots, pans and baking trays on island shelves"
+    },
+    {
+      "t": 131.87,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "gas stove and oven"
+    },
+    {
+      "t": 131.87,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "tea kettle on gas cooktop"
+    },
+    {
+      "t": 131.87,
+      "room": "kitchen",
+      "kind": "hazard",
+      "label": "towel hanging on oven handle"
+    },
+    {
+      "t": 133.91,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "gas stove and oven with tea kettle on cooktop"
+    },
+    {
+      "t": 133.91,
+      "room": "kitchen",
+      "kind": "hazard",
+      "label": "towel hanging on oven handle"
+    },
+    {
+      "t": 135.94,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "gas stove and oven with tea kettle on cooktop"
+    },
+    {
+      "t": 135.94,
+      "room": "kitchen",
+      "kind": "hazard",
+      "label": "towel hanging on oven handle"
+    },
+    {
+      "t": 137.97,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "kitchen sink in countertop"
+    },
+    {
+      "t": 137.97,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "paper towel holder and utensil holder on counter"
+    },
+    {
+      "t": 139.98,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "kitchen island countertop"
+    },
+    {
+      "t": 139.98,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "gas stove and oven in background"
+    },
+    {
+      "t": 142.01,
+      "room": "entry",
+      "kind": "appliance",
+      "label": "wall thermostat"
+    },
+    {
+      "t": 142.01,
+      "room": "entry",
+      "kind": "amenity",
+      "label": "bench with coat hooks"
+    },
+    {
+      "t": 144.04,
+      "room": "entry",
+      "kind": "appliance",
+      "label": "Honeywell Home thermostat showing 74, heat set to 65"
+    },
+    {
+      "t": 146.07,
+      "room": "entry",
+      "kind": "appliance",
+      "label": "Honeywell Home thermostat showing 74, heat set to 65"
+    },
+    {
+      "t": 148.1,
+      "room": "entry",
+      "kind": "appliance",
+      "label": "Honeywell Home thermostat showing 74, heat set to 65"
+    },
+    {
+      "t": 150.14,
+      "room": "entry",
+      "kind": "appliance",
+      "label": "Honeywell Home thermostat showing 74, heat set to 65"
+    },
+    {
+      "t": 152.17,
+      "room": "living room",
+      "kind": "living_area",
+      "label": "blurry doorway view into living room with window and rug"
+    },
+    {
+      "t": 154.2,
+      "room": "living room",
+      "kind": "living_area",
+      "label": "sofa with cushions, windows, rug, coffee table"
+    },
+    {
+      "t": 156.23,
+      "room": "living room",
+      "kind": "amenity",
+      "label": "round dining table with chairs, floor lamp and plant"
+    },
+    {
+      "t": 156.23,
+      "room": "living room",
+      "kind": "appliance",
+      "label": "window air conditioner unit in window"
+    },
+    {
+      "t": 158.27,
+      "room": "living room",
+      "kind": "amenity",
+      "label": "round dining table with chairs, floor lamp and plant"
+    },
+    {
+      "t": 160.3,
+      "room": "living room",
+      "kind": "amenity",
+      "label": "round dining table with chairs, floor lamp and plant"
+    },
+    {
+      "t": 160.3,
+      "room": "living room",
+      "kind": "appliance",
+      "label": "window air conditioner unit in window"
+    },
+    {
+      "t": 162.33,
+      "room": "living_area",
+      "kind": "living_area",
+      "label": "living room with grey sofa and windows"
+    },
+    {
+      "t": 162.33,
+      "room": "living_area",
+      "kind": "appliance",
+      "label": "window air conditioner in left window"
+    },
+    {
+      "t": 164.37,
+      "room": "living_area",
+      "kind": "living_area",
+      "label": "grey sofa with cushions"
+    },
+    {
+      "t": 164.37,
+      "room": "living_area",
+      "kind": "amenity",
+      "label": "shelves with framed pictures and plant"
+    },
+    {
+      "t": 166.4,
+      "room": "living_area",
+      "kind": "living_area",
+      "label": "grey armchair and coffee table"
+    },
+    {
+      "t": 166.4,
+      "room": "living_area",
+      "kind": "amenity",
+      "label": "remote on coffee table"
+    },
+    {
+      "t": 168.43,
+      "room": "living_area",
+      "kind": "living_area",
+      "label": "grey armchair, sofa and shelving unit"
+    },
+    {
+      "t": 170.46,
+      "room": "living_area",
+      "kind": "living_area",
+      "label": "grey armchair, sofa and shelving unit"
+    },
+    {
+      "t": 172.48,
+      "room": "living_area",
+      "kind": "amenity",
+      "label": "wall-mounted television"
+    },
+    {
+      "t": 172.48,
+      "room": "living_area",
+      "kind": "amenity",
+      "label": "media console with remotes, tissues and diffuser"
+    },
+    {
+      "t": 174.5,
+      "room": "living_area",
+      "kind": "amenity",
+      "label": "wall-mounted television"
+    },
+    {
+      "t": 174.5,
+      "room": "living_area",
+      "kind": "amenity",
+      "label": "media console with remotes, tissues and diffuser"
+    },
+    {
+      "t": 176.53,
+      "room": "living_area",
+      "kind": "amenity",
+      "label": "wall-mounted television"
+    },
+    {
+      "t": 176.53,
+      "room": "living_area",
+      "kind": "amenity",
+      "label": "media console with remotes, tissues and diffuser"
+    },
+    {
+      "t": 178.59,
+      "room": "living_area",
+      "kind": "amenity",
+      "label": "wall-mounted television"
+    },
+    {
+      "t": 178.59,
+      "room": "living_area",
+      "kind": "amenity",
+      "label": "media console with remotes, tissues and diffuser"
+    },
+    {
+      "t": 180.6,
+      "room": "living_area",
+      "kind": "amenity",
+      "label": "folded white blanket in basket"
+    },
+    {
+      "t": 182.63,
+      "room": "bedroom",
+      "kind": "bedroom",
+      "label": "Carpeted bedroom corner"
+    },
+    {
+      "t": 182.63,
+      "room": "bedroom",
+      "kind": "amenity",
+      "label": "Extra white blanket in woven basket"
+    },
+    {
+      "t": 186.69,
+      "room": "living area",
+      "kind": "living_area",
+      "label": "Living room with sofa, armchair, rug and shelves"
+    },
+    {
+      "t": 188.72,
+      "room": "dining area",
+      "kind": "other",
+      "label": "Round table with floor lamp and plant"
+    },
+    {
+      "t": 190.73,
+      "room": "living area",
+      "kind": "appliance",
+      "label": "Water dispenser with large water bottle"
+    },
+    {
+      "t": 192.76,
+      "room": "kitchen",
+      "kind": "kitchen",
+      "label": "Kitchen with cabinets, sink and countertop"
+    },
+    {
+      "t": 192.76,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "Stainless steel refrigerator"
+    },
+    {
+      "t": 192.76,
+      "room": "kitchen",
+      "kind": "hazard",
+      "label": "Knife block on kitchen counter"
+    },
+    {
+      "t": 194.79,
+      "room": "bathroom",
+      "kind": "bathroom",
+      "label": "Bathroom with toilet, sink and bathtub"
+    },
+    {
+      "t": 194.79,
+      "room": "bathroom",
+      "kind": "amenity",
+      "label": "Toiletries in bathtub niche"
+    },
+    {
+      "t": 196.8,
+      "room": "dining area",
+      "kind": "amenity",
+      "label": "Snack basket with Doritos on table"
+    },
+    {
+      "t": 198.83,
+      "room": "dining area",
+      "kind": "amenity",
+      "label": "Snack basket with Doritos on table"
+    },
+    {
+      "t": 198.83,
+      "room": "dining area",
+      "kind": "other",
+      "label": "Electrical outlet on wall above table"
+    },
+    {
+      "t": 200.86,
+      "room": "dining area",
+      "kind": "amenity",
+      "label": "Snack basket with Doritos on table"
+    },
+    {
+      "t": 202.9,
+      "room": "kitchen",
+      "kind": "kitchen",
+      "label": "kitchen sink area"
+    },
+    {
+      "t": 202.9,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "stainless steel kitchen sink with gooseneck faucet"
+    },
+    {
+      "t": 202.9,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "sponge on sink edge"
+    },
+    {
+      "t": 204.93,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "open refrigerator with fresh storage drawer"
+    },
+    {
+      "t": 204.93,
+      "room": "kitchen",
+      "kind": "amenity",
+      "label": "four bottled waters in refrigerator door"
+    },
+    {
+      "t": 206.95,
+      "room": "kitchen",
+      "kind": "appliance",
+      "label": "refrigerator door handle close-up"
+    },
+    {
+      "t": 208.96,
+      "room": "unknown",
+      "kind": "other",
+      "label": "window with view of street"
+    },
+    {
+      "t": 208.96,
+      "room": "unknown",
+      "kind": "appliance",
+      "label": "baseboard heater cover under window"
+    },
+    {
+      "t": 210.99,
+      "room": "unknown",
+      "kind": "amenity",
+      "label": "entry bench with hooks and wreath"
+    },
+    {
+      "t": 210.99,
+      "room": "unknown",
+      "kind": "appliance",
+      "label": "wall thermostat"
+    },
+    {
+      "t": 210.99,
+      "room": "unknown",
+      "kind": "appliance",
+      "label": "standing fan visible in doorway"
+    }
+  ],
+  "dropped": 0
+}

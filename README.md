@@ -76,6 +76,32 @@ flowchart LR
 
 All calls use `muse-ember-1.0` with reasoning effort `low` and a `max_output_tokens` cap. No other AI model is used at runtime.
 
+## Sample output
+
+Demo page for one walk-through (Lockport, Unit 2S), replayed offline from the recorded run:
+
+- Demo page: `samples/demo/rendered/index.html`
+- Screenshot (full page): `docs/shots/desktop.png`
+- Sample launch pack (PDF): `samples/demo/rendered/pack.pdf`
+- All five walks: the cost table below (each walk's full output stays private: it shows the apartments in detail)
+
+Real Muse Ember cost, list price, from the spend ledger:
+
+| Property | Frames | Lines in pack | Claims refused | Cost |
+|---|---|---|---|---|
+| Lockport, Unit 2S | 105 | 56 | 3 | $0.0403 |
+| Lockport, Unit 2N (studio) | 103 | 54 | 0 | $0.0138 |
+| Lockport, Unit 1N | 116 | 52 | 4 | $0.0399 |
+| Lockport, Unit 1S | 142 | 53 | 2 | $0.0159 |
+| **Four walks** | | | | **$0.1098** |
+| Lockport building, shared hallway | 32 | 53 | 0 | $0.0203 |
+
+Per step, average per property (five walks): narration $0.0009, frame survey $0.0098, agent $0.0144, closer looks $0.0010.
+
+The shared-hallway walk of the building shows a ceiling smoke detector (0:02, 0:29) and a combined smoke/CO unit (0:29), so those lines read *met*, with R19 (smoke detectors on the ceiling) and R37 (combined smoke/CO unit) as the proof; the four unit walks show no alarm on camera, so their packs list the alarms as *to do before inspection* instead of guessing that they are there. A *met* line needs a cited frame that shows the item; that path is covered by the offline end-to-end test.
+
+The spend ledger reads $0.2853 in total. The difference is earlier runs and cut-off attempts, which are not part of the five-property table.
+
 ## Cost and safety
 
 - **Spend guard** (`ember/client.py`): before each call, Meta's token-count endpoint measures the exact request (media, tools and history included). The client reserves 110% of that count plus the full output cap at the right pricing tier, and refuses if the ledger total would pass `EMBER_CAP_USD` (at most $8.00). A failed count refuses the call. A response without usage keeps its full reservation.

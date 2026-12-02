@@ -76,6 +76,14 @@ class RunPage(unittest.TestCase):
         ):
             self.assertIn(want, html)
 
+    def test_walk_with_no_rooms_is_not_quoted(self):
+        r = record()
+        r["quote"]["counts"] = {"bedroom": 0, "bed": 0, "bathroom": 0, "kitchen": 0}
+        with tempfile.TemporaryDirectory() as d:
+            html = page.run_page(Path(d), r, MANIFEST, RULES)
+        self.assertIn("Not quoted: no rooms on this walk.", html)
+        self.assertNotIn("Estimated time per turnover", html)
+
     def test_frame_viewer_without_video_and_player_with_it(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertIn('<img id="still" src="frames/f_00001.jpg"', page.run_page(Path(d), record(), MANIFEST, RULES))

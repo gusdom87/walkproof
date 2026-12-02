@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from launch.models import Json, Manifest
+from launch.render import NOT_QUOTED
 
 BRAND = {"navy": "#101E3C", "amber": "#C7924B", "cream": "#F7F3EB", "text": "#1E2430", "muted": "#5B6475"}
 STATUS = {
@@ -298,6 +299,13 @@ def run_page(run: Path, record: Json, manifest: Manifest, rules: dict[str, Json]
     rows = f"<tr><td>Base visit</td><td>1</td><td>{quote['assumptions']['base']}</td></tr>" + "".join(
         f"<tr><td>{labels[k]}</td><td>{quote['counts'][k]}</td><td>{quote['assumptions'][k]}</td></tr>" for k in labels
     )
+    head = "<tr><th>Item</th><th>Count</th><th>Minutes each</th></tr>"
+    quote_html = (
+        f'<div class="table-wrap"><table>\n{head}{rows}</table></div>\n'
+        f"<p>Estimated time per turnover: <b>{quote['minutes']} minutes</b>.</p>"
+        if any(quote["counts"].values())
+        else f"<p>{NOT_QUOTED}</p>"
+    )
     review = "".join(f'<div class="item">{esc(t)}</div>' for t in record.get("review", []))
     trace = record.get("trace") or []
     steps_used = max((int(e.get("step", 0)) for e in trace), default=0)
@@ -316,9 +324,7 @@ walk-through, Muse Ember as the agent</span>{back_link}</header>
 <section><h2>Permit and safety checklist</h2>{permit}</section>
 <section><h2>Escape plan</h2>{plain("escape")}</section>
 <section><h2>Listing pack</h2>{plain("listing")}</section>
-<section><h2>Cleaning quote</h2><div class="table-wrap"><table>
-<tr><th>Item</th><th>Count</th><th>Minutes each</th></tr>{rows}</table></div>
-<p>Estimated time per turnover: <b>{quote["minutes"]} minutes</b>.</p></section>
+<section><h2>Cleaning quote</h2>{quote_html}</section>
 {f"<section><h2>For the host to check</h2>{review}</section>" if review else ""}
 <section><h2>How Ember worked</h2><details open><summary>{len(trace)} tool calls in {steps_used} turns, \
 {elapsed:.0f} seconds</summary><ol class="calls">{"".join(_call(e) for e in trace)}</ol></details></section>

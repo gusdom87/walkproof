@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 
 from launch.agent import Session
-from launch.models import DocItem, Manifest
+from launch.models import CleanQuote, DocItem, Manifest
 
 ROOT = Path(__file__).resolve().parent.parent
 PDF_KIT = ROOT / "pdf"
@@ -111,10 +111,25 @@ def pack_markdown(
     for section, items in by_section(session.docs["listing"]).items():
         lines += [f"### {md(section)}", ""] + [f"- {md(i['text'])}{seen(i['frames'])}" for i in items] + [""]
     lines += evidence_table(evidence.get("listing", []), "Listing pack")
-    q = quote
+    lines += quote_lines(quote)
+    if session.review:
+        lines += ["## For you to check", ""] + [f"- {md(t)}" for t in session.review] + [""]
+    return "\n".join(lines)
+
+
+class PdfError(RuntimeError):
+    pass
+
+
+NOT_QUOTED = "Not quoted: no rooms on this walk."
+
+
+def quote_lines(q: CleanQuote) -> list[str]:
+    """The cleaning quote section. A walk that shows no rooms (a hallway, a stairwell) gets no number."""
+    lines = ["## Cleaning quote", ""]
+    if not any(q["counts"].values()):
+        return [*lines, NOT_QUOTED, ""]
     lines += [
-        "## Cleaning quote",
-        "",
         "| Item | Count | Minutes each |",
         "|---|---|---|",
         f"| Base visit | 1 | {q['assumptions']['base']} |",
@@ -127,7 +142,8 @@ def pack_markdown(
     }
     for k, label in names.items():
         lines.append(f"| {label} | {q['counts'][k]} | {q['assumptions'][k]} |")
-    lines += [
+    return [
+        *lines,
         "",
         (
             f"Estimated time per turnover: **{q['minutes']} minutes** ({q['minutes'] / 60:.1f} hours). "
@@ -135,13 +151,6 @@ def pack_markdown(
         ),
         "",
     ]
-    if session.review:
-        lines += ["## For you to check", ""] + [f"- {md(t)}" for t in session.review] + [""]
-    return "\n".join(lines)
-
-
-class PdfError(RuntimeError):
-    pass
 
 
 def evidence_table(frames: list[tuple[str, float]], title: str = "Document") -> list[str]:

@@ -9,6 +9,7 @@ can fix it. Whatever Ember gives up on goes to the review list.
 
 import json
 import time
+from collections import Counter
 from collections.abc import Callable, Iterable
 from typing import Any
 
@@ -35,12 +36,16 @@ RULE_EVIDENCE: tuple[tuple[tuple[str, ...], frozenset[str]], ...] = (
     (("exit", "egress", "escape"), frozenset({"exit", "stairs"})),
     (("sleeping room", "bedroom", "occupan"), frozenset({"bedroom", "bed"})),
 )
+# Rules about who must install, test, maintain or inform: a photo of a detector never proves them.
+DUTY_TOPICS = ("responsib", "maintenance", "written information")
 ESCAPE_KINDS = frozenset({"exit", "stairs", "extinguisher", "smoke_detector", "co_detector", "first_aid"})
 
 
 def needed_kinds(rule: RuleCard) -> frozenset[str]:
     """Observation kinds that can prove a rule is met; empty when a walk cannot show it (taxes, filings)."""
     text = f"{rule['topic']} {rule['requirement']}".lower()
+    if any(w in rule["topic"].lower() for w in DUTY_TOPICS):
+        return frozenset()  # who installs, tests or tells the tenant is a duty, not something a frame shows
     return next((kinds for words, kinds in RULE_EVIDENCE if any(w in text for w in words)), frozenset())
 
 
@@ -129,7 +134,8 @@ to the host of this home, with its rule_id and status. Skip rules that are tenan
 or about how inspectors work. Put filings, fees, taxes and registrations under status paperwork.
 2. escape: per room, the exits, then where the extinguisher and alarms are.
 3. listing: amenities and room-by-room facts guests care about, plus a short photo shot list.
-4. clean_quote: the counts of bedrooms, beds, bathrooms and kitchens.
+4. clean_quote: the counts of bedrooms, beds, bathrooms and kitchens. Count each physical bed, bathroom and kitchen \
+once, even when many frames show it (a studio with one queen bed has beds=1).
 If a frame is unclear (which device is on the ceiling, is that an exit), call look_closer before claiming it.
 Only state what an observation shows, and cite its frame times. A met requirement must cite a frame where that very \
 item was observed; escape lines must cite exits, stairs, extinguishers or alarms.
@@ -189,12 +195,26 @@ class Session:
         return {"ok": True}
 
     def clean_quote(self, bedrooms: int, beds: int, bathrooms: int, kitchens: int) -> Json:
-        seen = {k: len({o["room"] for o in self.obs if o["kind"] == k}) for k in ("bedroom", "bathroom", "kitchen")}
-        seen["bed"] = sum(1 for o in self.obs if o["kind"] == "bed")
+        # Count physical things, not sightings: the same bed seen in many frames is one bed. A count is accepted
+        # between "most seen at once" (a bed in a single frame) and "every sighting"; rooms the same way, by room name.
+        bounds: dict[str, tuple[int, int]] = {}
+        for k in ("bedroom", "bathroom", "kitchen"):
+            rooms = len({o["room"] for o in self.obs if o["kind"] == k})
+            bounds[k] = (1 if rooms else 0, rooms)
+        beds_seen = [o for o in self.obs if o["kind"] == "bed"]
+        at_once = Counter(round(o["t"] / TIME_SLACK) for o in beds_seen)
+        bounds["bed"] = (max(at_once.values(), default=0), len(beds_seen))
         given = {"bedroom": bedrooms, "bathroom": bathrooms, "kitchen": kitchens, "bed": beds}
-        wrong = {k: {"given": v, "observed": seen[k]} for k, v in given.items() if v != seen[k]}
+        wrong = {
+            k: {"given": v, "observed": bounds[k][1], "allowed": f"{bounds[k][0]} to {bounds[k][1]}"}
+            for k, v in given.items()
+            if not bounds[k][0] <= v <= bounds[k][1]
+        }
         if wrong:
-            return self._refuse(f"counts do not match the observations: {json.dumps(wrong)}")
+            return self._refuse(
+                f"counts do not match the observations: {json.dumps(wrong)}. "
+                "Count each physical bed, room and kitchen once, even when several frames show it."
+            )
         minutes = CLEAN_MINUTES["base"] + sum(CLEAN_MINUTES[k] * v for k, v in given.items())
         self.quote = {"counts": given, "minutes": minutes, "assumptions": dict(CLEAN_MINUTES)}
         return {"ok": True, "minutes": minutes}

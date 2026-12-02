@@ -16,6 +16,10 @@ setup-browser:
 test:
     {{PY}} -m unittest discover -s tests -t . -v
 
+# Says whether the Model API key is set, without printing it
+keycheck:
+    @test -n "${MODEL_API_KEY:-}" && echo "key: set" || echo "key: missing"
+
 # Everything CI runs: lint, format check, type check, tests
 ci:
     uv run ruff check ember launch tests tools
