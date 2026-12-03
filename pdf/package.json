@@ -1,0 +1,18 @@
+{
+  "name": "client-docs",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "client-doc": "bin/client-doc"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "^15.0.3",
+    "markdown-it-container": "^4.0.0",
+    "markdown-it-footnote": "^4.0.0",
+    "playwright-core": "1.65.1",
+    "yaml": "^2.9.1"
+  }
+}

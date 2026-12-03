@@ -1,0 +1,1740 @@
+{
+  "property": "Lockport, Unit 2S",
+  "docs": {
+    "permit": [
+      {
+        "section": "Taxes and registration",
+        "text": "Pay the 7% hotel room rental tax for each rental period.",
+        "frames": [],
+        "rule_id": "R1",
+        "status": "paperwork"
+      },
+      {
+        "section": "Taxes and registration",
+        "text": "Collect the tax from the renter at the time of rental payment.",
+        "frames": [],
+        "rule_id": "R2",
+        "status": "paperwork"
+      },
+      {
+        "section": "Taxes and registration",
+        "text": "State the tax amount separately on the invoice or receipt given to the renter.",
+        "frames": [],
+        "rule_id": "R3",
+        "status": "paperwork"
+      },
+      {
+        "section": "Taxes and registration",
+        "text": "Obtain a certificate of registration as a tax collector within 30 days after commencing the business.",
+        "frames": [],
+        "rule_id": "R4",
+        "status": "paperwork"
+      },
+      {
+        "section": "Taxes and registration",
+        "text": "Conspicuously display the certificate of registration at the principal place of business.",
+        "frames": [],
+        "rule_id": "R5",
+        "status": "paperwork"
+      },
+      {
+        "section": "Taxes and registration",
+        "text": "File monthly tax returns showing tax receipts received for each hotel room.",
+        "frames": [],
+        "rule_id": "R6",
+        "status": "paperwork"
+      },
+      {
+        "section": "Taxes and registration",
+        "text": "File the monthly tax returns on or before the last day of the month for the preceding calendar month.",
+        "frames": [],
+        "rule_id": "R7",
+        "status": "paperwork"
+      },
+      {
+        "section": "Taxes and registration",
+        "text": "Register the rental property before permitting any person to occupy it.",
+        "frames": [],
+        "rule_id": "R8",
+        "status": "paperwork"
+      },
+      {
+        "section": "Taxes and registration",
+        "text": "Separately register each rental property.",
+        "frames": [],
+        "rule_id": "R9",
+        "status": "paperwork"
+      },
+      {
+        "section": "Taxes and registration",
+        "text": "Renew the rental property registration annually on the anniversary date of the initial registration.",
+        "frames": [],
+        "rule_id": "R10",
+        "status": "paperwork"
+      },
+      {
+        "section": "Taxes and registration",
+        "text": "Provide owner and, when applicable, property-manager contact information in the registration.",
+        "frames": [],
+        "rule_id": "R11",
+        "status": "paperwork"
+      },
+      {
+        "section": "Taxes and registration",
+        "text": "Pay the $50 annual registration fee for rental property containing one dwelling unit.",
+        "frames": [],
+        "rule_id": "R12",
+        "status": "paperwork"
+      },
+      {
+        "section": "Taxes and registration",
+        "text": "Obtain all required licenses, permits, and inspections.",
+        "frames": [],
+        "rule_id": "R13",
+        "status": "paperwork"
+      },
+      {
+        "section": "Maintenance and inspections",
+        "text": "Maintain the registered rental property in accordance with the City Code and free of nuisances.",
+        "frames": [],
+        "rule_id": "R14",
+        "status": "not_seen"
+      },
+      {
+        "section": "Maintenance and inspections",
+        "text": "Pay a $100 initial rental property inspection fee.",
+        "frames": [],
+        "rule_id": "R15",
+        "status": "paperwork"
+      },
+      {
+        "section": "Maintenance and inspections",
+        "text": "Pay a $50 fee for a subsequent inspection required to address violations.",
+        "frames": [],
+        "rule_id": "R16",
+        "status": "paperwork"
+      },
+      {
+        "section": "Smoke alarms",
+        "text": "Have at least one approved smoke detector in operating condition within 15 feet of every room used for sleeping purposes \u2014 no smoke detector was seen in the walk, including at the bedroom frames.",
+        "frames": [],
+        "rule_id": "R18",
+        "status": "not_seen"
+      },
+      {
+        "section": "Smoke alarms",
+        "text": "Install smoke detectors on the ceiling at least 6 inches from any wall, or on a wall between 4 and 6 inches from the ceiling \u2014 no smoke detector was seen in the walk.",
+        "frames": [],
+        "rule_id": "R19",
+        "status": "not_seen"
+      },
+      {
+        "section": "Smoke alarms",
+        "text": "Have at least one approved smoke detector on every story of a single family residence \u2014 no smoke detector was seen in the walk.",
+        "frames": [],
+        "rule_id": "R20",
+        "status": "not_seen"
+      },
+      {
+        "section": "Smoke alarms",
+        "text": "In split-level dwellings, install a detector on each level if there is an intervening door between levels \u2014 applicability not shown in the walk.",
+        "frames": [],
+        "rule_id": "R21",
+        "status": "not_seen"
+      },
+      {
+        "section": "Smoke alarms",
+        "text": "Have at least one approved smoke detector at the uppermost ceiling of each interior stairwell in a multi-unit structure \u2014 no smoke detector was seen in the walk.",
+        "frames": [],
+        "rule_id": "R22",
+        "status": "not_seen"
+      },
+      {
+        "section": "Smoke alarms",
+        "text": "Supply and install all required smoke detectors as the owner \u2014 no smoke detector was seen in the walk.",
+        "frames": [],
+        "rule_id": "R23",
+        "status": "not_seen"
+      },
+      {
+        "section": "Smoke alarms",
+        "text": "Make reasonable efforts to test and maintain smoke detectors in common stairwells and hallways.",
+        "frames": [],
+        "rule_id": "R24",
+        "status": "not_seen"
+      },
+      {
+        "section": "Smoke alarms",
+        "text": "Provide one tenant per dwelling unit with written information regarding smoke detector testing and maintenance.",
+        "frames": [],
+        "rule_id": "R25",
+        "status": "paperwork"
+      },
+      {
+        "section": "Smoke alarms",
+        "text": "Ensure required smoke detector batteries are in operating condition when the tenant or guest takes possession.",
+        "frames": [],
+        "rule_id": "R26",
+        "status": "not_seen"
+      },
+      {
+        "section": "Smoke alarms",
+        "text": "For qualifying existing dwelling units, smoke detectors may be long-term battery powered or wired to AC power and need not be interconnected \u2014 power source not shown in the walk.",
+        "frames": [],
+        "rule_id": "R28",
+        "status": "not_seen"
+      },
+      {
+        "section": "Smoke alarms",
+        "text": "For newly constructed, reconstructed, or substantially remodelled dwellings, smoke detectors must be permanently wired to AC power and interconnected \u2014 construction type not shown in the walk.",
+        "frames": [],
+        "rule_id": "R29",
+        "status": "not_seen"
+      },
+      {
+        "section": "Smoke alarms",
+        "text": "For qualifying new dwellings, wired smoke detectors must also have an alternative back-up power source \u2014 applicability not shown in the walk.",
+        "frames": [],
+        "rule_id": "R30",
+        "status": "not_seen"
+      },
+      {
+        "section": "Carbon monoxide alarms",
+        "text": "Have at least one approved carbon monoxide alarm in operating condition within 15 feet of every room used for sleeping purposes \u2014 no carbon monoxide alarm was seen in the walk, including at the bedroom frames.",
+        "frames": [],
+        "rule_id": "R36",
+        "status": "not_seen"
+      },
+      {
+        "section": "Carbon monoxide alarms",
+        "text": "A combined carbon monoxide alarm and smoke detector may be used only if it complies with rules for both and clearly differentiates the hazard \u2014 no such unit was seen in the walk.",
+        "frames": [],
+        "rule_id": "R37",
+        "status": "not_seen"
+      },
+      {
+        "section": "Carbon monoxide alarms",
+        "text": "In a multi-unit structure, have at least one approved carbon monoxide alarm in operating condition within 15 feet of every sleeping room \u2014 no carbon monoxide alarm was seen in the walk.",
+        "frames": [],
+        "rule_id": "R38",
+        "status": "not_seen"
+      },
+      {
+        "section": "Carbon monoxide alarms",
+        "text": "Supply and install all required carbon monoxide alarms as the owner \u2014 no carbon monoxide alarm was seen in the walk.",
+        "frames": [],
+        "rule_id": "R39",
+        "status": "not_seen"
+      },
+      {
+        "section": "Carbon monoxide alarms",
+        "text": "Provide one tenant per dwelling unit with written information regarding carbon monoxide alarm testing and maintenance.",
+        "frames": [],
+        "rule_id": "R41",
+        "status": "paperwork"
+      },
+      {
+        "section": "Carbon monoxide alarms",
+        "text": "Ensure carbon monoxide alarm batteries are in operating condition when the tenant or guest takes possession.",
+        "frames": [],
+        "rule_id": "R42",
+        "status": "not_seen"
+      },
+      {
+        "section": "Carbon monoxide alarms",
+        "text": "Required carbon monoxide alarms may be battery powered, plug-in with battery back-up, or wired to AC power with secondary battery back-up \u2014 power source not shown in the walk.",
+        "frames": [],
+        "rule_id": "R43",
+        "status": "not_seen"
+      },
+      {
+        "section": "Carbon monoxide alarms",
+        "text": "A residential unit meeting all specified no-combustion, no-garage-connection, and not-close-to-a-source conditions does not require a carbon monoxide detector \u2014 those conditions were not shown in the walk.",
+        "frames": [],
+        "rule_id": "R44",
+        "status": "not_seen"
+      },
+      {
+        "section": "Carbon monoxide alarms",
+        "text": "A residential unit not sufficiently close to any carbon monoxide source to be at risk does not require a carbon monoxide detector \u2014 proximity determination not shown in the walk.",
+        "frames": [],
+        "rule_id": "R45",
+        "status": "not_seen"
+      }
+    ],
+    "escape": [
+      {
+        "section": "unit 2S entry",
+        "text": "Exit is the grey paneled entry door.",
+        "frames": [
+          0.0
+        ],
+        "rule_id": null,
+        "status": null
+      },
+      {
+        "section": "unit 2S entry",
+        "text": "An open doorway into the unit is shown from the unit 2S entry.",
+        "frames": [
+          4.06
+        ],
+        "rule_id": null,
+        "status": null
+      },
+      {
+        "section": "bathroom",
+        "text": "Exit from the bathroom is via the bathroom door.",
+        "frames": [
+          30.44
+        ],
+        "rule_id": null,
+        "status": null
+      },
+      {
+        "section": "entry",
+        "text": "Exit is the black entry/exit door with lock.",
+        "frames": [
+          85.19
+        ],
+        "rule_id": null,
+        "status": null
+      }
+    ],
+    "listing": [
+      {
+        "section": "Bedroom",
+        "text": "The bedroom has a king bed with pillows and bedding, a work desk with chair, a wall-mounted flat-screen TV, a tall floor mirror, and a closet with dresser and hangers.",
+        "frames": [
+          44.59,
+          50.68,
+          77.08,
+          79.11
+        ],
+        "rule_id": null,
+        "status": null
+      },
+      {
+        "section": "Bathroom",
+        "text": "The bathroom has a bathtub with shower and shower curtain, a toilet, a sink vanity with mirror, and shampoo, conditioner and body wash bottles in the tub niche.",
+        "frames": [
+          8.12,
+          20.27,
+          16.21,
+          22.3
+        ],
+        "rule_id": null,
+        "status": null
+      },
+      {
+        "section": "Kitchen",
+        "text": "The kitchen has an island with counter stools, a stainless steel top-freezer refrigerator, a coffee maker and microwave coffee station, and plates, bowls, pots, pans and baking trays on island shelves.",
+        "frames": [
+          85.19,
+          87.19,
+          101.38,
+          123.74
+        ],
+        "rule_id": null,
+        "status": null
+      },
+      {
+        "section": "Living room",
+        "text": "The living room has a grey sofa with cushions, a grey armchair, a coffee table, a wall-mounted television, and window air conditioning.",
+        "frames": [
+          162.33,
+          164.37,
+          172.48
+        ],
+        "rule_id": null,
+        "status": null
+      },
+      {
+        "section": "Dining area",
+        "text": "The dining area has a round table with chairs, a floor lamp and a plant.",
+        "frames": [
+          156.23
+        ],
+        "rule_id": null,
+        "status": null
+      },
+      {
+        "section": "Entry",
+        "text": "The entry has a bench with coat hooks and a wall thermostat.",
+        "frames": [
+          142.01
+        ],
+        "rule_id": null,
+        "status": null
+      },
+      {
+        "section": "Photo shot list",
+        "text": "Photo shot list: bedroom king bed and closet, bathroom tub and vanity, kitchen island and coffee station, and living room sofa and TV.",
+        "frames": [
+          60.85,
+          79.11,
+          20.27,
+          85.19,
+          101.38,
+          162.33,
+          172.48
+        ],
+        "rule_id": null,
+        "status": null
+      }
+    ]
+  },
+  "quote": {
+    "counts": {
+      "bedroom": 1,
+      "bathroom": 1,
+      "kitchen": 1,
+      "bed": 15
+    },
+    "minutes": 175,
+    "assumptions": {
+      "base": 30,
+      "bedroom": 20,
+      "bathroom": 25,
+      "kitchen": 25,
+      "bed": 5
+    }
+  },
+  "review": [
+    "No smoke detector, carbon monoxide alarm, or fire extinguisher was observed in any frame, including bedroom ceiling checks at t=44.59, hallway at t=6.11, entry at t=85.19 and living room at t=162.33 which could not confirm ceilings. Host should verify alarm presence and locations before listing as compliant."
+  ],
+  "refusals": 1,
+  "looks": 4,
+  "trace": [
+    {
+      "step": 1,
+      "tool": "find_observations",
+      "text": "find_observations() -> 60 found",
+      "ok": true,
+      "error": null,
+      "args": {},
+      "note": "60 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 1,
+      "tool": "find_rules",
+      "text": "find_rules(topic='smoke') -> 19 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "topic": "smoke"
+      },
+      "note": "19 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 1,
+      "tool": "find_rules",
+      "text": "find_rules(topic='permit') -> 2 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "topic": "permit"
+      },
+      "note": "2 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 1,
+      "tool": "find_rules",
+      "text": "find_rules(topic='license') -> 1 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "topic": "license"
+      },
+      "note": "1 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 1,
+      "tool": "find_rules",
+      "text": "find_rules(topic='occupancy') -> 1 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "topic": "occupancy"
+      },
+      "note": "1 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 1,
+      "tool": "find_rules",
+      "text": "find_rules(topic='fire') -> 30 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "topic": "fire"
+      },
+      "note": "30 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 1,
+      "tool": "find_rules",
+      "text": "find_rules(topic='rental') -> 9 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "topic": "rental"
+      },
+      "note": "9 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 2,
+      "tool": "find_observations",
+      "text": "find_observations(kind='smoke_detector') -> 0 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "kind": "smoke_detector"
+      },
+      "note": "0 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 2,
+      "tool": "find_observations",
+      "text": "find_observations(kind='exit') -> 4 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "kind": "exit"
+      },
+      "note": "4 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 2,
+      "tool": "find_observations",
+      "text": "find_observations(kind='fire_extinguisher') -> 0 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "kind": "fire_extinguisher"
+      },
+      "note": "0 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 2,
+      "tool": "find_observations",
+      "text": "find_observations(kind='carbon_monoxide_detector') -> 0 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "kind": "carbon_monoxide_detector"
+      },
+      "note": "0 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 2,
+      "tool": "find_rules",
+      "text": "find_rules(topic='carbon') -> 10 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "topic": "carbon"
+      },
+      "note": "10 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 2,
+      "tool": "find_rules",
+      "text": "find_rules(topic='extinguisher') -> 30 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "topic": "extinguisher"
+      },
+      "note": "30 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 2,
+      "tool": "find_rules",
+      "text": "find_rules(topic='hotel') -> 7 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "topic": "hotel"
+      },
+      "note": "7 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 2,
+      "tool": "find_rules",
+      "text": "find_rules(topic='inspection') -> 4 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "topic": "inspection"
+      },
+      "note": "4 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 3,
+      "tool": "find_observations",
+      "text": "find_observations(room='bedroom') -> 55 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "room": "bedroom"
+      },
+      "note": "55 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 3,
+      "tool": "find_observations",
+      "text": "find_observations(room='living room') -> 7 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "room": "living room"
+      },
+      "note": "7 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 3,
+      "tool": "find_observations",
+      "text": "find_observations(room='kitchen') -> 60 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "room": "kitchen"
+      },
+      "note": "60 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 3,
+      "tool": "find_observations",
+      "text": "find_observations(room='hallway') -> 2 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "room": "hallway"
+      },
+      "note": "2 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 3,
+      "tool": "find_observations",
+      "text": "find_observations(room='entry') -> 10 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "room": "entry"
+      },
+      "note": "10 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 4,
+      "tool": "find_observations",
+      "text": "find_observations(room='living_area') -> 17 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "room": "living_area"
+      },
+      "note": "17 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 4,
+      "tool": "find_observations",
+      "text": "find_observations(room='dining area') -> 5 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "room": "dining area"
+      },
+      "note": "5 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 4,
+      "tool": "find_observations",
+      "text": "find_observations(room='unknown') -> 5 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "room": "unknown"
+      },
+      "note": "5 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 5,
+      "tool": "find_observations",
+      "text": "find_observations(room='closet') -> 2 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "room": "closet"
+      },
+      "note": "2 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 5,
+      "tool": "find_observations",
+      "text": "find_observations(room='pantry') -> 4 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "room": "pantry"
+      },
+      "note": "4 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 5,
+      "tool": "find_observations",
+      "text": "find_observations(room='bathroom') -> 30 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "room": "bathroom"
+      },
+      "note": "30 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 5,
+      "tool": "find_observations",
+      "text": "find_observations(kind='alarm') -> 0 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "kind": "alarm"
+      },
+      "note": "0 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 5,
+      "tool": "find_observations",
+      "text": "find_observations(kind='bed') -> 15 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "kind": "bed"
+      },
+      "note": "15 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 5,
+      "tool": "find_observations",
+      "text": "find_observations(kind='bedroom') -> 2 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "kind": "bedroom"
+      },
+      "note": "2 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 5,
+      "tool": "find_observations",
+      "text": "find_observations(kind='bathroom') -> 3 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "kind": "bathroom"
+      },
+      "note": "3 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 6,
+      "tool": "find_observations",
+      "text": "find_observations(kind='kitchen') -> 10 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "kind": "kitchen"
+      },
+      "note": "10 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 6,
+      "tool": "find_observations",
+      "text": "find_observations(kind='detector') -> 0 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "kind": "detector"
+      },
+      "note": "0 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 6,
+      "tool": "find_observations",
+      "text": "find_observations(kind='stairs') -> 0 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "kind": "stairs"
+      },
+      "note": "0 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 6,
+      "tool": "find_observations",
+      "text": "find_observations(kind='ceiling') -> 0 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "kind": "ceiling"
+      },
+      "note": "0 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 6,
+      "tool": "find_observations",
+      "text": "find_observations(kind='hazard') -> 7 found",
+      "ok": true,
+      "error": null,
+      "args": {
+        "kind": "hazard"
+      },
+      "note": "7 found",
+      "elapsed": 0.0
+    },
+    {
+      "step": 7,
+      "tool": "look_closer",
+      "text": "look_closer(t=44.59, question='Is there a smoke alarm or CO alarm on the ceiling or wall near the bedroom?') -> No smoke or CO alarm is clearly visible on the ceiling or walls in this frame; the frame cannot tell if one is outside the view. (added: nothing new)",
+      "ok": true,
+      "error": null,
+      "args": {
+        "t": 44.59,
+        "question": "Is there a smoke alarm or CO alarm on the ceiling or wall near the bedroom?"
+      },
+      "note": "No smoke or CO alarm is clearly visible on the ceiling or walls in this frame; the frame cannot tell if one is outside the view. (added: nothing new)",
+      "elapsed": 0.0
+    },
+    {
+      "step": 7,
+      "tool": "look_closer",
+      "text": "look_closer(t=6.11, question='Is there a smoke alarm or CO alarm on the ceiling in this hallway view?') -> Cannot tell - the ceiling is not visible in this frame, and no smoke/CO alarm is clearly seen. (added: nothing new)",
+      "ok": true,
+      "error": null,
+      "args": {
+        "t": 6.11,
+        "question": "Is there a smoke alarm or CO alarm on the ceiling in this hallway view?"
+      },
+      "note": "Cannot tell - the ceiling is not visible in this frame, and no smoke/CO alarm is clearly seen. (added: nothing new)",
+      "elapsed": 0.0
+    },
+    {
+      "step": 7,
+      "tool": "look_closer",
+      "text": "look_closer(t=85.19, question='Is there a smoke alarm, CO alarm, or fire extinguisher visible in this frame?') -> No smoke alarm, CO alarm, or fire extinguisher is visible in this frame. (added: nothing new)",
+      "ok": true,
+      "error": null,
+      "args": {
+        "t": 85.19,
+        "question": "Is there a smoke alarm, CO alarm, or fire extinguisher visible in this frame?"
+      },
+      "note": "No smoke alarm, CO alarm, or fire extinguisher is visible in this frame. (added: nothing new)",
+      "elapsed": 0.0
+    },
+    {
+      "step": 7,
+      "tool": "look_closer",
+      "text": "look_closer(t=162.33, question='Is there a smoke alarm or CO alarm on the ceiling in this living room view?') -> The frame cannot tell; no ceiling is visible and no smoke or CO alarm is clearly seen in this living room view. (added: nothing new)",
+      "ok": true,
+      "error": null,
+      "args": {
+        "t": 162.33,
+        "question": "Is there a smoke alarm or CO alarm on the ceiling in this living room view?"
+      },
+      "note": "The frame cannot tell; no ceiling is visible and no smoke or CO alarm is clearly seen in this living room view. (added: nothing new)",
+      "elapsed": 0.0
+    },
+    {
+      "step": 8,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Taxes and registration', status='paperwork', rule_id='R1', text='Pay the 7% hotel room rental tax for each rental period.') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Taxes and registration",
+        "status": "paperwork",
+        "rule_id": "R1",
+        "text": "Pay the 7% hotel room rental tax for each rental period."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 8,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Taxes and registration', status='paperwork', rule_id='R2', text='Collect the tax from the renter at the time of rental payment.') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Taxes and registration",
+        "status": "paperwork",
+        "rule_id": "R2",
+        "text": "Collect the tax from the renter at the time of rental payment."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 8,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Taxes and registration', status='paperwork', rule_id='R3', text='State the tax amount separately on the invoice or receipt given to ...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Taxes and registration",
+        "status": "paperwork",
+        "rule_id": "R3",
+        "text": "State the tax amount separately on the invoice or receipt given to the renter."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 8,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Taxes and registration', status='paperwork', rule_id='R4', text='Obtain a certificate of registration as a tax collector within 30 d...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Taxes and registration",
+        "status": "paperwork",
+        "rule_id": "R4",
+        "text": "Obtain a certificate of registration as a tax collector within 30 days after commencing the business."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 8,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Taxes and registration', status='paperwork', rule_id='R5', text='Conspicuously display the certificate of registration at the princi...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Taxes and registration",
+        "status": "paperwork",
+        "rule_id": "R5",
+        "text": "Conspicuously display the certificate of registration at the principal place of business."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 8,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Taxes and registration', status='paperwork', rule_id='R6', text='File monthly tax returns showing tax receipts received for each hot...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Taxes and registration",
+        "status": "paperwork",
+        "rule_id": "R6",
+        "text": "File monthly tax returns showing tax receipts received for each hotel room."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 8,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Taxes and registration', status='paperwork', rule_id='R7', text='File the monthly tax returns on or before the last day of the month...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Taxes and registration",
+        "status": "paperwork",
+        "rule_id": "R7",
+        "text": "File the monthly tax returns on or before the last day of the month for the preceding calendar month."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 8,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Taxes and registration', status='paperwork', rule_id='R8', text='Register the rental property before permitting any person to occupy...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Taxes and registration",
+        "status": "paperwork",
+        "rule_id": "R8",
+        "text": "Register the rental property before permitting any person to occupy it."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 8,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Taxes and registration', status='paperwork', rule_id='R9', text='Separately register each rental property.') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Taxes and registration",
+        "status": "paperwork",
+        "rule_id": "R9",
+        "text": "Separately register each rental property."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 8,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Taxes and registration', status='paperwork', rule_id='R10', text='Renew the rental property registration annually on the anniversary ...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Taxes and registration",
+        "status": "paperwork",
+        "rule_id": "R10",
+        "text": "Renew the rental property registration annually on the anniversary date of the initial registration."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 9,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Taxes and registration', status='paperwork', rule_id='R11', text='Provide owner and, when applicable, property-manager contact inform...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Taxes and registration",
+        "status": "paperwork",
+        "rule_id": "R11",
+        "text": "Provide owner and, when applicable, property-manager contact information in the registration."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 9,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Taxes and registration', status='paperwork', rule_id='R12', text='Pay the $50 annual registration fee for rental property containing ...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Taxes and registration",
+        "status": "paperwork",
+        "rule_id": "R12",
+        "text": "Pay the $50 annual registration fee for rental property containing one dwelling unit."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 9,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Taxes and registration', status='paperwork', rule_id='R13', text='Obtain all required licenses, permits, and inspections.') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Taxes and registration",
+        "status": "paperwork",
+        "rule_id": "R13",
+        "text": "Obtain all required licenses, permits, and inspections."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 9,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Maintenance and inspections', status='not_seen', rule_id='R14', text='Maintain the registered rental property in accordance with the City...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Maintenance and inspections",
+        "status": "not_seen",
+        "rule_id": "R14",
+        "text": "Maintain the registered rental property in accordance with the City Code and free of nuisances."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 9,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Maintenance and inspections', status='paperwork', rule_id='R15', text='Pay a $100 initial rental property inspection fee.') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Maintenance and inspections",
+        "status": "paperwork",
+        "rule_id": "R15",
+        "text": "Pay a $100 initial rental property inspection fee."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 9,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Maintenance and inspections', status='paperwork', rule_id='R16', text='Pay a $50 fee for a subsequent inspection required to address viola...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Maintenance and inspections",
+        "status": "paperwork",
+        "rule_id": "R16",
+        "text": "Pay a $50 fee for a subsequent inspection required to address violations."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 9,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Smoke alarms', status='not_seen', rule_id='R18', text='Have at least one approved smoke detector in operating condition wi...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Smoke alarms",
+        "status": "not_seen",
+        "rule_id": "R18",
+        "text": "Have at least one approved smoke detector in operating condition within 15 feet of every room used for sleeping purposes \u2014 no smoke detector was seen in the walk, including at the bedroom frames."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 9,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Smoke alarms', status='not_seen', rule_id='R19', text='Install smoke detectors on the ceiling at least 6 inches from any w...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Smoke alarms",
+        "status": "not_seen",
+        "rule_id": "R19",
+        "text": "Install smoke detectors on the ceiling at least 6 inches from any wall, or on a wall between 4 and 6 inches from the ceiling \u2014 no smoke detector was seen in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 9,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Smoke alarms', status='not_seen', rule_id='R20', text='Have at least one approved smoke detector on every story of a singl...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Smoke alarms",
+        "status": "not_seen",
+        "rule_id": "R20",
+        "text": "Have at least one approved smoke detector on every story of a single family residence \u2014 no smoke detector was seen in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 9,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Smoke alarms', status='not_seen', rule_id='R21', text='In split-level dwellings, install a detector on each level if there...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Smoke alarms",
+        "status": "not_seen",
+        "rule_id": "R21",
+        "text": "In split-level dwellings, install a detector on each level if there is an intervening door between levels \u2014 applicability not shown in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 10,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Smoke alarms', status='not_seen', rule_id='R22', text='Have at least one approved smoke detector at the uppermost ceiling ...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Smoke alarms",
+        "status": "not_seen",
+        "rule_id": "R22",
+        "text": "Have at least one approved smoke detector at the uppermost ceiling of each interior stairwell in a multi-unit structure \u2014 no smoke detector was seen in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 10,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Smoke alarms', status='not_seen', rule_id='R23', text='Supply and install all required smoke detectors as the owner \u2014 no s...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Smoke alarms",
+        "status": "not_seen",
+        "rule_id": "R23",
+        "text": "Supply and install all required smoke detectors as the owner \u2014 no smoke detector was seen in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 10,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Smoke alarms', status='not_seen', rule_id='R24', text='Make reasonable efforts to test and maintain smoke detectors in com...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Smoke alarms",
+        "status": "not_seen",
+        "rule_id": "R24",
+        "text": "Make reasonable efforts to test and maintain smoke detectors in common stairwells and hallways."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 10,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Smoke alarms', status='paperwork', rule_id='R25', text='Provide one tenant per dwelling unit with written information regar...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Smoke alarms",
+        "status": "paperwork",
+        "rule_id": "R25",
+        "text": "Provide one tenant per dwelling unit with written information regarding smoke detector testing and maintenance."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 10,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Smoke alarms', status='not_seen', rule_id='R26', text='Ensure required smoke detector batteries are in operating condition...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Smoke alarms",
+        "status": "not_seen",
+        "rule_id": "R26",
+        "text": "Ensure required smoke detector batteries are in operating condition when the tenant or guest takes possession."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 10,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Smoke alarms', status='not_seen', rule_id='R28', text='For qualifying existing dwelling units, smoke detectors may be long...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Smoke alarms",
+        "status": "not_seen",
+        "rule_id": "R28",
+        "text": "For qualifying existing dwelling units, smoke detectors may be long-term battery powered or wired to AC power and need not be interconnected \u2014 power source not shown in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 10,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Smoke alarms', status='not_seen', rule_id='R29', text='For newly constructed, reconstructed, or substantially remodelled d...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Smoke alarms",
+        "status": "not_seen",
+        "rule_id": "R29",
+        "text": "For newly constructed, reconstructed, or substantially remodelled dwellings, smoke detectors must be permanently wired to AC power and interconnected \u2014 construction type not shown in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 10,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Smoke alarms', status='not_seen', rule_id='R30', text='For qualifying new dwellings, wired smoke detectors must also have ...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Smoke alarms",
+        "status": "not_seen",
+        "rule_id": "R30",
+        "text": "For qualifying new dwellings, wired smoke detectors must also have an alternative back-up power source \u2014 applicability not shown in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 10,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Carbon monoxide alarms', status='not_seen', rule_id='R36', text='Have at least one approved carbon monoxide alarm in operating condi...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Carbon monoxide alarms",
+        "status": "not_seen",
+        "rule_id": "R36",
+        "text": "Have at least one approved carbon monoxide alarm in operating condition within 15 feet of every room used for sleeping purposes \u2014 no carbon monoxide alarm was seen in the walk, including at the bedroom frames."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 10,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Carbon monoxide alarms', status='not_seen', rule_id='R37', text='A combined carbon monoxide alarm and smoke detector may be used onl...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Carbon monoxide alarms",
+        "status": "not_seen",
+        "rule_id": "R37",
+        "text": "A combined carbon monoxide alarm and smoke detector may be used only if it complies with rules for both and clearly differentiates the hazard \u2014 no such unit was seen in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 11,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Carbon monoxide alarms', status='not_seen', rule_id='R38', text='In a multi-unit structure, have at least one approved carbon monoxi...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Carbon monoxide alarms",
+        "status": "not_seen",
+        "rule_id": "R38",
+        "text": "In a multi-unit structure, have at least one approved carbon monoxide alarm in operating condition within 15 feet of every sleeping room \u2014 no carbon monoxide alarm was seen in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 11,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Carbon monoxide alarms', status='not_seen', rule_id='R39', text='Supply and install all required carbon monoxide alarms as the owner...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Carbon monoxide alarms",
+        "status": "not_seen",
+        "rule_id": "R39",
+        "text": "Supply and install all required carbon monoxide alarms as the owner \u2014 no carbon monoxide alarm was seen in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 11,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Carbon monoxide alarms', status='paperwork', rule_id='R41', text='Provide one tenant per dwelling unit with written information regar...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Carbon monoxide alarms",
+        "status": "paperwork",
+        "rule_id": "R41",
+        "text": "Provide one tenant per dwelling unit with written information regarding carbon monoxide alarm testing and maintenance."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 11,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Carbon monoxide alarms', status='not_seen', rule_id='R42', text='Ensure carbon monoxide alarm batteries are in operating condition w...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Carbon monoxide alarms",
+        "status": "not_seen",
+        "rule_id": "R42",
+        "text": "Ensure carbon monoxide alarm batteries are in operating condition when the tenant or guest takes possession."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 11,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Carbon monoxide alarms', status='not_seen', rule_id='R43', text='Required carbon monoxide alarms may be battery powered, plug-in wit...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Carbon monoxide alarms",
+        "status": "not_seen",
+        "rule_id": "R43",
+        "text": "Required carbon monoxide alarms may be battery powered, plug-in with battery back-up, or wired to AC power with secondary battery back-up \u2014 power source not shown in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 11,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Carbon monoxide alarms', status='not_seen', rule_id='R44', text='A residential unit meeting all specified no-combustion, no-garage-c...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Carbon monoxide alarms",
+        "status": "not_seen",
+        "rule_id": "R44",
+        "text": "A residential unit meeting all specified no-combustion, no-garage-connection, and not-close-to-a-source conditions does not require a carbon monoxide detector \u2014 those conditions were not shown in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 11,
+      "tool": "add_item",
+      "text": "add_item(doc='permit', section='Carbon monoxide alarms', status='not_seen', rule_id='R45', text='A residential unit not sufficiently close to any carbon monoxide so...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "permit",
+        "section": "Carbon monoxide alarms",
+        "status": "not_seen",
+        "rule_id": "R45",
+        "text": "A residential unit not sufficiently close to any carbon monoxide source to be at risk does not require a carbon monoxide detector \u2014 proximity determination not shown in the walk."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 12,
+      "tool": "add_item",
+      "text": "add_item(doc='escape', section='unit 2S entry', text='Exit is the grey paneled entry door.', frames=[0.0]) -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "escape",
+        "section": "unit 2S entry",
+        "text": "Exit is the grey paneled entry door.",
+        "frames": [
+          0.0
+        ]
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 12,
+      "tool": "add_item",
+      "text": "add_item(doc='escape', section='unit 2S entry', text='An open doorway into the unit is shown from the unit 2S entry.', frames=[4.06]) -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "escape",
+        "section": "unit 2S entry",
+        "text": "An open doorway into the unit is shown from the unit 2S entry.",
+        "frames": [
+          4.06
+        ]
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 12,
+      "tool": "add_item",
+      "text": "add_item(doc='escape', section='bathroom', text='Exit from the bathroom is via the bathroom door.', frames=[30.44]) -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "escape",
+        "section": "bathroom",
+        "text": "Exit from the bathroom is via the bathroom door.",
+        "frames": [
+          30.44
+        ]
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 12,
+      "tool": "add_item",
+      "text": "add_item(doc='escape', section='entry', text='Exit is the black entry/exit door with lock.', frames=[85.19]) -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "escape",
+        "section": "entry",
+        "text": "Exit is the black entry/exit door with lock.",
+        "frames": [
+          85.19
+        ]
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 12,
+      "tool": "add_item",
+      "text": "add_item(doc='listing', section='Bedroom', text='The bedroom has a king bed with pillows and bedding, a work desk wi...', frames=[44.59, 50.68, 77.08, 79.11]) -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "listing",
+        "section": "Bedroom",
+        "text": "The bedroom has a king bed with pillows and bedding, a work desk with chair, a wall-mounted flat-screen TV, a tall floor mirror, and a closet with dresser and hangers.",
+        "frames": [
+          44.59,
+          50.68,
+          77.08,
+          79.11
+        ]
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 12,
+      "tool": "add_item",
+      "text": "add_item(doc='listing', section='Bathroom', text='The bathroom has a bathtub with shower and shower curtain, a toilet...', frames=[8.12, 20.27, 16.21, 22.3]) -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "listing",
+        "section": "Bathroom",
+        "text": "The bathroom has a bathtub with shower and shower curtain, a toilet, a sink vanity with mirror, and shampoo, conditioner and body wash bottles in the tub niche.",
+        "frames": [
+          8.12,
+          20.27,
+          16.21,
+          22.3
+        ]
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 12,
+      "tool": "add_item",
+      "text": "add_item(doc='listing', section='Kitchen', text='The kitchen has an island with counter stools, a stainless steel to...', frames=[85.19, 87.19, 101.38, 123.74]) -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "listing",
+        "section": "Kitchen",
+        "text": "The kitchen has an island with counter stools, a stainless steel top-freezer refrigerator, a coffee maker and microwave coffee station, and plates, bowls, pots, pans and baking trays on island shelves.",
+        "frames": [
+          85.19,
+          87.19,
+          101.38,
+          123.74
+        ]
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 12,
+      "tool": "add_item",
+      "text": "add_item(doc='listing', section='Living room', text='The living room has a grey sofa with cushions, a grey armchair, a c...', frames=[162.33, 164.37, 172.48]) -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "listing",
+        "section": "Living room",
+        "text": "The living room has a grey sofa with cushions, a grey armchair, a coffee table, a wall-mounted television, and window air conditioning.",
+        "frames": [
+          162.33,
+          164.37,
+          172.48
+        ]
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 13,
+      "tool": "add_item",
+      "text": "add_item(doc='listing', section='Dining area', text='The dining area has a round table with chairs, a floor lamp and a p...', frames=[156.23]) -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "listing",
+        "section": "Dining area",
+        "text": "The dining area has a round table with chairs, a floor lamp and a plant.",
+        "frames": [
+          156.23
+        ]
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 13,
+      "tool": "add_item",
+      "text": "add_item(doc='listing', section='Entry', text='The entry has a bench with coat hooks and a wall thermostat.', frames=[142.01]) -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "listing",
+        "section": "Entry",
+        "text": "The entry has a bench with coat hooks and a wall thermostat.",
+        "frames": [
+          142.01
+        ]
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 13,
+      "tool": "add_item",
+      "text": "add_item(doc='listing', section='Photo shot list', text='Photo shot list: bedroom king bed and closet, bathroom tub and vani...', frames=[60.85, 79.11, 20.27, 85.19, 101.38, 162.33, 172.48]) -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "doc": "listing",
+        "section": "Photo shot list",
+        "text": "Photo shot list: bedroom king bed and closet, bathroom tub and vanity, kitchen island and coffee station, and living room sofa and TV.",
+        "frames": [
+          60.85,
+          79.11,
+          20.27,
+          85.19,
+          101.38,
+          162.33,
+          172.48
+        ]
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 13,
+      "tool": "clean_quote",
+      "text": "clean_quote(bedrooms=1, beds=1, bathrooms=1, kitchens=1) -> REFUSED: counts do not match the observations: {\"bed\": {\"given\": 1, \"observed\": 15}}",
+      "ok": false,
+      "error": "counts do not match the observations: {\"bed\": {\"given\": 1, \"observed\": 15}}",
+      "args": {
+        "bedrooms": 1,
+        "beds": 1,
+        "bathrooms": 1,
+        "kitchens": 1
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 13,
+      "tool": "send_to_review",
+      "text": "send_to_review(text='No smoke detector, carbon monoxide alarm, or fire extinguisher was ...') -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {
+        "text": "No smoke detector, carbon monoxide alarm, or fire extinguisher was observed in any frame, including bedroom ceiling checks at t=44.59, hallway at t=6.11, entry at t=85.19 and living room at t=162.33 which could not confirm ceilings. Host should verify alarm presence and locations before listing as compliant."
+      },
+      "note": null,
+      "elapsed": 0.0
+    },
+    {
+      "step": 14,
+      "tool": "clean_quote",
+      "text": "clean_quote(bedrooms=1, beds=15, bathrooms=1, kitchens=1) -> 175 minutes per turnover",
+      "ok": true,
+      "error": null,
+      "args": {
+        "bedrooms": 1,
+        "beds": 15,
+        "bathrooms": 1,
+        "kitchens": 1
+      },
+      "note": "175 minutes per turnover",
+      "elapsed": 0.0
+    },
+    {
+      "step": 15,
+      "tool": "finish",
+      "text": "finish() -> accepted",
+      "ok": true,
+      "error": null,
+      "args": {},
+      "note": null,
+      "elapsed": 0.0
+    }
+  ],
+  "finished": true,
+  "cost_usd": 0.036968,
+  "step_costs": {
+    "transcribe": 0.001534,
+    "survey": 0.020123,
+    "agent": 0.014114,
+    "look": 0.001197
+  },
+  "spent_all_runs_usd": 0.036968,
+  "latest_run_usd": 0.036968,
+  "frames": 105,
+  "duration": 212.79,
+  "observations": 219
+}

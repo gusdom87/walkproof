@@ -1,0 +1,20 @@
+# Comfi Stays brand for client documents (from Gus's Muse brand standard, 2026-11-25).
+name: "Comfi Stays"
+logo: "logo.png"   # Comfi Stays wordmark, transparent
+colors:
+  primary: "#101E3C"  # deep navy: cover band, headings, table headers
+  accent: "#C7924B"   # amber: rules, key-finding callouts, highlights
+  text: "#1E2430"
+  muted: "#5B6475"    # kit default; Gus's warm gray hex not provided yet
+  surface: "#F7F3EB"  # cream: light fills behind callouts and cards
+  risk: "#A4461E"
+fonts:
+  heading:
+    family: Montserrat
+    files: ["Montserrat-SemiBold.ttf", "Montserrat-Bold.ttf"]
+  body:
+    family: Inter
+    files: ["Inter-Regular.ttf", "Inter-SemiBold.ttf", "Inter-Bold.ttf", "Inter-Italic.ttf", "Inter-SemiBoldItalic.ttf"]
+  mono:
+    family: Menlo
+    files: []

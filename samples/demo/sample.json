@@ -1,0 +1,10 @@
+{
+  "property": "Lockport, Unit 2S",
+  "cost_usd": 0.040291,
+  "step_costs": {
+    "transcribe": 0.001534,
+    "survey": 0.020123,
+    "agent": 0.01645,
+    "look": 0.002184
+  }
+}
