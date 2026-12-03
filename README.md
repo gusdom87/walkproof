@@ -1,6 +1,8 @@
 # WalkProof
 
-**One walk-through of a rental, filmed on Ray-Ban Meta glasses, becomes four launch documents for a few cents, with proof for every line.**
+**One walk-through of a rental, filmed on a phone, becomes four launch documents for a few cents, with proof for every line.**
+
+A note on the footage: the walks in this project were filmed on a phone, not on glasses. The author's Ray-Ban Meta glasses, the ideal hands-free way to film a walk, failed before filming and are in for warranty replacement, so a phone did the job instead. WalkProof does not care which camera you carry: glasses when you have them, any phone when you don't.
 
 Inspection apps find defects; WalkProof gets a property legally ready to rent.
 
@@ -44,7 +46,7 @@ Each step is cached in the run folder, so a re-run pays only for what changed. W
 
 ```mermaid
 flowchart LR
-    V["Ray-Ban walk-through<br/>video + narration"] --> F["frames.py (ffmpeg)<br/>a frame every 2 s,<br/>still stretches dropped,<br/>audio in 60 s chunks"]
+    V["Walk-through<br/>video + narration<br/>(phone or glasses)"] --> F["frames.py (ffmpeg)<br/>a frame every 2 s,<br/>still stretches dropped,<br/>audio in 60 s chunks"]
     F --> T["Muse Ember<br/>transcribe narration"]
     F --> S["Muse Ember<br/>survey frames"]
     T --> S
